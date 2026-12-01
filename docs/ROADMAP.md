@@ -42,9 +42,10 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Q2: el PO mantiene el default (R10, 2026-12-01); el rediseño del estimador pasa al backlog v0.2
 - [x] Q10: `similarity_entropy` se mantiene como experimental (PO, 2026-12-01)
 - [x] Q11: no se submuestrean pares en v0.1 (PO, 2026-12-01)
-- [ ] El PO corre sus experimentos con datos reales **fuera del repositorio** y aporta sólo resultados agregados, si existen (AGENTS regla 9)
+- [x] Experimentos con datos reales del PO: no por ahora (PO, 2026-12-01). Si aparecen, se agregan como tarea nueva y se corren fuera del repositorio (AGENTS regla 9)
 
 ### Para revisar por el PO (no bloquean; marcadas `[DECISIÓN]` en la SPEC)
+> El PO pidió revisarlas una a una en otra sesión (2026-12-01). Siguen vigentes como están en la SPEC hasta entonces; no bloquean la 0.1 local.
 - [ ] Un par sin variables comparables → NaN + advertencia
 - [ ] Sin `impute` ni `neutral`
 - [ ] `threshold='auto'` sólo en `en.cluster`

@@ -4,7 +4,7 @@
 > Las tareas apuntan a su contrato en [`SPEC.md`](SPEC.md) (§) y a sus decisiones (U*, R*, D*).
 > **Regla:** al terminar una tarea se marca aquí **en el mismo cambio** que la implementa (ver [`AGENTS.md`](../AGENTS.md)).
 
-**Estado actual:** la 0.1 local está cerrada (F0–F6) y publicada en `Sostaina/infoplexpy`. En la Fase P faltan la CI en verde, el hosting de la documentación, Q12 y PyPI.
+**Estado actual:** la 0.1 local está cerrada (F0–F6) y publicada en `Sostaina/infoplexpy`. En la Fase P faltan el hosting de la documentación, Q12 y PyPI.
 
 | Fase | Qué entrega | Estado |
 |---|---|---|
@@ -183,7 +183,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 Arranca cuando exista el remoto de GitHub. Las decisiones que la bloquean están arriba, en "Antes de publicar".
 
 - [x] Remoto de GitHub (`Sostaina/infoplexpy`) y correo de los commits (decisión del PO: sin cambios)
-- [ ] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct`. Primera corrida: la matriz pasa; se corrigieron `lowest-direct` (**[DECISIÓN]** piso `pandas>=2.2`, porque 2.1.0 no tiene wheels para 3.12) y el job de privacidad (gitleaks como CLI, porque la action exige licencia en organizaciones)
+- [x] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct` + privacidad + build (corrida 46650462130). Correcciones: **[DECISIÓN]** piso `pandas>=2.2` (2.1.0 no tiene wheels para 3.12), gitleaks como CLI (la action exige licencia en organizaciones), `setup-uv@v10.4.0`. Pendiente: los `push` no disparan la CI, sólo `workflow_dispatch` (revisar la configuración de Actions de la organización)
 - [ ] Hosting de la documentación (`mkdocs.yml` listo)
 - [ ] Q12: rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB), hoy limitación conocida. Ver `benchmarks/performance/REPORT.md`
 - [x] Q1: nombre definitivo aplicado en el código y los documentos

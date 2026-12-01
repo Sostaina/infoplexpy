@@ -11,7 +11,7 @@ __all__ = ["canonical_partition"]
 
 
 def canonical_partition(
-    communities: Iterable[set[Hashable]], nodes: Sequence[Hashable]
+    communities: Iterable[set[Hashable]], nodes: Sequence[Hashable] | pd.Index
 ) -> tuple[list[set[Hashable]], pd.Series]:
     """Order communities by size (descending), ties by the position of their first node.
 

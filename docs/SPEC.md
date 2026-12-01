@@ -337,6 +337,7 @@ class Clustering:
     weights: pd.DataFrame | None      # sólo con similitud desde atributos
     similarity: pd.DataFrame | None   # matriz usada, si la hubo
     params: Mapping[str, Any]         # parámetros efectivos de la llamada
+    summary: Sequence[tuple[str, str]]  # líneas del repr ([DECISIÓN])
     @property
     def n_clusters(self) -> int
     def annotate(self, G: nx.Graph, attr: str = "community") -> None
@@ -349,7 +350,7 @@ class Clustering:
 - **`distance`** se agrega a las aristas sólo cuando `weight` es una similitud en [0, 1] construida por enredado (entradas tabla, `similarity=`, `distance=`, `how='replace'`). Con un grafo del usuario o `how='reweight'`/`'combine'` no se agrega, porque 1 − w no tiene sentido para pesos arbitrarios. (U2)
 - **`annotate(G)`:** escribe `attr` en los nodos de G que estén en `labels`. Es la única operación que muta, y lo hace porque se pide explícitamente. Los nodos de G que no estén en el resultado → `KeyError`.
 - **`weights`:** DataFrame con índice = variables y columnas `weight` (suma 1), `entropy_bits` (NaN con `uniform`) y `type`.
-- **`repr`:** sigue el formato de `USAGE.md`, con las líneas `input`, `similarity`, `graph` y `community` sólo cuando aplican. Si `random_state is None`, añade `(not reproducible)` (U17).
+- **`repr`:** sigue el formato de `USAGE.md`, con las líneas `input`, `similarity`, `graph` y `community` sólo cuando aplican. Si `random_state is None`, añade `(not reproducible)` (U17). **[DECISIÓN]** Las líneas se guardan en el campo `summary` y la clave se alinea siempre a 10 caracteres (el ancho de `similarity`), como en USAGE.
 
 ### 7.3 `en.similarity`
 
@@ -487,6 +488,7 @@ class Multiplex(MutableMapping[str, nx.Graph]):
   - Una capa sin aristas no se normaliza.
   - Con `method='count'`, `normalize` no aplica.
 - `layer_weights` con una clave desconocida → `KeyError`.
+- **[DECISIÓN]** Con `method='count'` el peso es el número de capas con la arista: no se aplican ni `normalize` ni `layer_weights`.
 - `mx["x"]` con una capa inexistente → `KeyError` que lista las capas disponibles.
 
 ### 7.8 `res.explain(data)`
@@ -497,7 +499,7 @@ Devuelve un DataFrame con índice = variables, ordenado por `adjusted` descenden
 - `normalized`: I(F; C) / H(C), en [0, 1]: la fracción de la incertidumbre del cluster que explica la variable. **[DECISIÓN]**
 - `adjusted`: AMI (Vinh et al. 2010), corregida por azar con la información mutua esperada bajo el modelo hipergeométrico y normalización aritmética, como el default de sklearn. Es adimensional. Corrige la ventaja de las variables con muchas categorías. Se implementa con `math.lgamma`, sin scipy ni sklearn, y se valida contra `sklearn.metrics.adjusted_mutual_info_score` en los tests.
 - `top_value_by_cluster`: para cada cluster, el valor (o bin) con mayor *lift* p(v|c)/p(v), con soporte ≥ 2. Si ninguno pasa el umbral de lift (> 1.5), se muestra "—".
-- Multi-etiqueta: cada etiqueta se trata como un indicador binario; se reporta la de mayor I y su nombre aparece en `top_value_by_cluster`. **[DECISIÓN]**
+- Multi-etiqueta: cada etiqueta se trata como un indicador binario; se reporta la de mayor I y su nombre aparece en `top_value_by_cluster`. **[DECISIÓN]** En `top_value_by_cluster` se busca, para cada cluster, la etiqueta (de todas) con mayor lift.
 - `data` puede ser la tabla original o un grafo con atributos; los nodos se alinean con `labels.index` (falta un nodo → `KeyError`).
 - Documentar que `explain` describe asociación, no valida los clusters: los metadatos no son la verdad de fondo (Peel et al. 2017).
 
@@ -523,17 +525,17 @@ adjusted_mutual_information(x, y) -> float               # AMI, adimensional (R6
 
 **Motivación (R1):** la Q cruda no es comparable entre grafos con distinta densidad. Los grafos aleatorios dispersos tienen Q alta (Guimerà et al. 2004), así que maximizar Q sobre el umbral favorece grafos fragmentados. Por eso se mide cuánto **excede** Q a la de un modelo nulo con la misma secuencia de grados.
 
-- **Candidatos:** `candidates` cuantiles (20 por defecto) de {Sᵢⱼ : i < j}, deduplicados; o la lista que da el usuario.
+- **Candidatos:** `candidates` cuantiles (20 por defecto) de {Sᵢⱼ : i < j}, deduplicados; o la lista que da el usuario. **[DECISIÓN]** Los cuantiles se toman en la mitad superior (q ∈ (0.5, 1)): por debajo de la mediana el grafo tiene densidad > 0.5 y el nulo de grados fijos no está definido.
 - **Para cada candidato t:**
   1. G_t ← grafo por umbral t.
   2. Q_t ← modularidad de la partición que da el detector, con el **mismo** `method`, `resolution` y `random_state` que el resultado final (dirigida si corresponde).
-  3. Nulo: `null_samples` grafos aleatorizados de G_t que preservan la secuencia de grados. Se generan con `nx.double_edge_swap` (no dirigido) o `nx.directed_edge_swap` (dirigido), con ≈ 10·|E| intercambios; cada arista conserva su peso. Q_nulo(t) es la media de la modularidad del mismo detector sobre esos grafos.
+  3. Nulo: `null_samples` grafos aleatorizados de G_t que preservan la secuencia de grados. Se generan con intercambios de aristas equivalentes a `nx.double_edge_swap` (no dirigido) y `nx.directed_edge_swap` (dirigido), con ≈ 10·|E| intercambios; cada arista conserva su peso. **[DECISIÓN]** Es una reimplementación vectorizada (`randomize`), porque networkx tardaba segundos por nulo en grafos densos; como máximo hace 10 intentos por intercambio pedido, y si no alcanza, el nulo no está definido. Un candidato con densidad > 0.5 se descarta sin intentarlo. Q_nulo(t) es la media de la modularidad del mismo detector sobre esos grafos.
   4. ΔQ_t = Q_t − Q_nulo(t).
 - **Criterio:** máximo ΔQ; en caso de empate, el umbral **más bajo**.
-- **`null_samples=0`:** se desactiva el nulo y se usa Q cruda (comportamiento del prototipo, documentado como no recomendado).
+- **`null_samples=0`:** se desactiva el nulo y se usa Q cruda (comportamiento del prototipo, documentado como no recomendado). En `scan`, `null_mean` y `null_std` quedan NaN y `delta_q` = `modularity`.
 - **Casos degenerados:**
   - Un candidato sin aristas aparece en `scan` con NaN y se descarta.
-  - Si G_t no admite intercambios (grafo completo o demasiado pequeño), Q_nulo = NaN, el candidato se descarta y se emite un `UserWarning`.
+  - Si G_t no admite intercambios (grafo completo o demasiado pequeño), Q_nulo = NaN y el candidato se descarta. **[DECISIÓN]** Se registra en el logger `"enredado"` (nivel INFO) en lugar de un `UserWarning`: con la rejilla por defecto, el candidato más disperso suele ser demasiado pequeño, y un aviso en cada llamada sería ruido.
   - Si ningún candidato es válido → `ThresholdSelectionError`.
 - **Semillas:** las de los nulos se derivan de `random_state`, así que el resultado es reproducible.
 - **Costo:** `candidates × (1 + null_samples)` ejecuciones del detector, 220 por defecto. Entra en el objetivo de §11 para n = 5 000, a verificar en el benchmark.
@@ -655,7 +657,7 @@ MissingDataWarning(UserWarning)
 - **Memoria O(n²):** Gower acumula el numerador Σwδs y el denominador Σwδ variable por variable. Las estrategias de similitud hacen dos pasadas (entropía por variable → descartar → acumular con pesos).
 - `dtype=np.float32` opcional.
 - Vectorización: numéricas por *broadcasting*; categóricas con `pd.factorize` + comparación; multi-etiqueta con una matriz binaria B (n×L) e intersecciones `B @ B.T`.
-- Objetivo (máquina de desarrollo): n = 5 000, p = 20, `en.cluster(df)` con `threshold='auto'` (incluido el nulo, R1) < 120 s y < 2 GB de pico. Benchmark con `@pytest.mark.slow`. Si no se cumple, primero se reduce `null_samples` o los candidatos del nulo (p. ej. calcularlo sólo para los 5 mejores Q), antes de cambiar la API.
+- Objetivo (máquina de desarrollo): n = 5 000, p = 20, `en.cluster(df)` con `threshold='auto'` (incluido el nulo, R1) < 120 s y < 2 GB de pico. **[ABIERTA Q12] No se cumple:** con los defaults, n = 200 tarda ~150 s, y el 77 % del tiempo es Leiden de networkx (Python puro) en las 220 corridas del escaneo. La memoria está bien. Mediciones y opciones en `benchmarks/performance/REPORT.md`. Benchmark con `@pytest.mark.slow`. Si no se cumple, primero se reduce `null_samples` o los candidatos del nulo (p. ej. calcularlo sólo para los 5 mejores Q), antes de cambiar la API.
 - Fuera de `_similarity/gower.py` no se asume una matriz densa, para permitir kNN disperso en v0.2.
 
 ## 12. Tests
@@ -725,7 +727,7 @@ Sobre DataFrames mixtos generados (n ∈ [2, 30], con NaN): las propiedades de �
 
 ### 12.5 Espejo de `USAGE.md` y decisiones U1–U20
 
-`tests/usage/test_step{0..7}_*.py` reproduce cada bloque de código de `USAGE.md` con `en.datasets` y verifica tipos, formas, nombres de atributos y textos de error. Cada decisión U1–U20 queda cubierta por al menos un test, referenciado en un comentario `# U<n>`.
+`tests/usage/` reproduce cada bloque de código de `USAGE.md` (**[DECISIÓN]** agrupados en `test_step0_1_2.py`, `test_step3_4.py` y `test_step5_6_7.py`, con una función por paso) con `en.datasets` y verifica tipos, formas, nombres de atributos y textos de error. Cada decisión U1–U20 queda cubierta por al menos un test, referenciado en un comentario `# U<n>`.
 
 ### 12.6 Benchmark de ponderación (F2, decide Q2 y N1)
 
@@ -874,6 +876,7 @@ F2 y F3 pueden avanzar en paralelo.
 | Q1 | **Nombre definitivo de la biblioteca** (paquete, import y alias). `enredado` es el nombre de trabajo (antes `enred`) y con él se construye desde F0. | Publicación (F6) | Decisión del PO. Candidatos: `enredado`, `madeja`, `renyi`, `entropx`, todos libres en PyPI (`enredado` verificado el 2026-11-30). |
 | Q2 | Default de `weighting`, y con qué estimador de entropía (N1). | F2 | Benchmark §12.6. Provisional: `inverse_similarity_entropy` (R8). |
 | Q10 | ¿Se elimina `similarity_entropy` (w = H, sin respaldo) o queda como experimental? | F2 | Resultado del benchmark §12.6. |
+| Q12 | Rendimiento de `threshold='auto'`: el objetivo de §11 no se cumple (n = 200 ≈ 150 s). ¿Bajar defaults (`candidates`, `null_samples`), escaneo en dos etapas, backend Leiden acelerado opcional, `knn` por defecto para n grande o reescribir el objetivo? | Publicación (F6) | Decisión del PO sobre `benchmarks/performance/REPORT.md`. |
 | Q11 | Para `inverse_similarity_entropy` con O(n²) pares: ¿estimar sobre una submuestra de pares (rendimiento y la no independencia, Paninski 2003)? | F2 | Benchmark §12.6 y §11. |
 
 Cerradas:

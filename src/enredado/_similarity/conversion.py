@@ -21,11 +21,10 @@ def check_similarity_values(S: NDArray[np.float64], what: str = "similarity matr
     finite = S[np.isfinite(S)]
     if np.isinf(S).any():
         raise ValueError(f"{what} has infinite values.")
-    if finite.size and (finite.min() < 0 or finite.max() > 1):
-        bad = finite.max() if finite.max() > 1 else finite.min()
+    if finite.size and (finite.max() > 1 or finite.min() < 0):
+        bound = f"max={finite.max():.4g}" if finite.max() > 1 else f"min={finite.min():.4g}"
         raise ValueError(
-            f"{what} has values outside [0, 1] (max={finite.max():.4g}, min={finite.min():.4g}; "
-            f"e.g. {bad:.4g}).\n  Did you mean en.cluster(distance=...)?"
+            f"{what} has values outside [0, 1] ({bound}).\n  Did you mean en.cluster(distance=...)?"
         )
 
 

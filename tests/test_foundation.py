@@ -61,3 +61,42 @@ def test_make_rng_and_derive_seed() -> None:
     assert isinstance(v.make_rng(None), np.random.Generator)
     with pytest.raises(TypeError, match="random_state must be"):
         v.make_rng("seed")  # type: ignore[arg-type]
+
+
+def _pyproject() -> dict[str, object]:
+    import tomllib
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def test_license_and_no_gpl_dependencies() -> None:  # R4
+    project = _pyproject()["project"]
+    assert isinstance(project, dict)
+    assert project["license"] == "BSD-3-Clause"
+    gpl = ("infomap", "leidenalg", "igraph", "python-igraph", "cdlib", "infomeasure")
+    deps = " ".join(project["dependencies"]).lower()
+    assert not any(name in deps for name in gpl)
+
+
+def test_networkx_and_python_floor() -> None:  # R7
+    import networkx as nx
+
+    project = _pyproject()["project"]
+    assert isinstance(project, dict)
+    assert project["requires-python"] == ">=3.12"
+    assert "networkx>=3.7" in project["dependencies"]
+    major, minor = (int(x) for x in nx.__version__.split(".")[:2])
+    assert (major, minor) >= (3, 7)
+
+
+def test_same_provisional_weighting_default_everywhere() -> None:  # R8
+    import inspect
+
+    from enredado.sklearn import EntropyGowerClustering
+
+    expected = "inverse_similarity_entropy"
+    assert inspect.signature(enredado.similarity).parameters["weighting"].default == expected
+    assert inspect.signature(enredado.cluster).parameters["weighting"].default == expected
+    assert EntropyGowerClustering().get_params()["weighting"] == expected

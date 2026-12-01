@@ -26,7 +26,7 @@ def small() -> pd.DataFrame:
     )
 
 
-def test_hand_computed_example(small: pd.DataFrame) -> None:
+def test_hand_computed_example(small: pd.DataFrame) -> None:  # R3: Jaccard by default
     with pytest.warns(MissingDataWarning, match="2 pairs"):
         S = en.similarity(small, weighting="uniform")
     # A-B: numeric 1 - 1/3, categorical 0, Jaccard {x,y}/{y} = 1/2
@@ -203,3 +203,17 @@ def test_warning_points_to_caller(small: pd.DataFrame) -> None:
         en.similarity(small)
     assert record
     assert math.isfinite(len(record))
+
+
+def test_memory_is_quadratic_not_cubic() -> None:  # D8
+    import tracemalloc
+
+    rng = np.random.default_rng(0)
+    n, p = 400, 20
+    df = pd.DataFrame(rng.normal(size=(n, p)), columns=[f"c{i}" for i in range(p)])
+    tracemalloc.start()
+    en.similarity(df, weighting="uniform")
+    _, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    tensor = n * n * p * 8  # the prototype's n × n × p array
+    assert peak < tensor / 2

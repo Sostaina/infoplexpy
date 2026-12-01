@@ -13,8 +13,8 @@
 | F1 | Teoría de la información | ✅ |
 | F2 | Similitud + benchmark de ponderación | 🟡 falta el benchmark (tras F4) |
 | F3 | Grafos y comunidades | ✅ |
-| F4 | `en.cluster` y resultado | ⬜ |
-| F5 | Multiplex y grafos atribuidos | ⬜ |
+| F4 | `en.cluster` y resultado | 🟡 falta el objetivo de rendimiento (Q12) |
+| F5 | Multiplex y grafos atribuidos | ✅ |
 | F6 | sklearn, viz, docs y release 0.1.0 | ⬜ |
 
 F2 y F3 pueden avanzar en paralelo después de F1 y F0.
@@ -31,6 +31,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Sacar `sandbox/jackard_analysis.py`, que exponía el esquema de una base de datos real (AGENTS regla 9)
 
 ### Antes de publicar (no bloquean F0–F5)
+- [ ] **Q12: rendimiento de `threshold='auto'`** (n = 200 ≈ 150 s; objetivo n = 5 000 < 120 s). Opciones en `benchmarks/performance/REPORT.md`
 - [ ] Q1: nombre definitivo (candidatos: `enredado`, `madeja`, `renyi`, `entropx`; verificar PyPI, GitHub y pronunciación en inglés)
 - [ ] Cuenta u organización de GitHub y remoto (necesaria para correr la CI)
 - [ ] Correo de los commits: hoy sale de la configuración global de git; decidir si se usa un correo `noreply` de GitHub antes del primer push (AGENTS regla 9)
@@ -54,6 +55,11 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [ ] `node_table` con un atributo inexistente → `KeyError`
 - [ ] `_graphs.construction` importa `_similarity.conversion` (SPEC §5.2)
 - [ ] Paridad con el prototipo con listas de una sola etiqueta (el prototipo falla con listas más largas o vacías)
+- [ ] Umbral automático: candidatos en la mitad superior de las similitudes; densidad > 0.5 → nulo indefinido; intercambio de aristas propio y vectorizado; descartes al logger en lugar de `UserWarning` (SPEC §7.10)
+- [ ] `Clustering.summary` (líneas del `repr`) y clave alineada a 10 caracteres
+- [ ] `aggregate('count')` ignora `normalize` y `layer_weights`
+- [ ] `explain`: en multi-etiqueta, `top_value_by_cluster` busca la etiqueta de mayor lift entre todas
+- [ ] Tests espejo de USAGE agrupados en tres archivos (una función por paso)
 - [ ] Tests de arquitectura de `information` y `multiplex`: estáticos sobre el grafo de imports (SPEC §12.4)
 - [ ] `test_privacy.py` exceptúa a `AGENTS.md` y `SPEC.md` de los patrones de rutas y conexión (lista explícita)
 
@@ -136,28 +142,28 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 ## Fase F4 — `en.cluster` y resultado (SPEC §7.1, §7.2, §7.8, §7.10)
 
-- [ ] `_graphs/threshold.py`: candidatos por cuantiles, nulo por intercambio de aristas, ΔQ, desempate, `scan` (R1, D9)
-- [ ] `Clustering`: atributos, `n_clusters`, `annotate`, `repr` con aviso de `random_state` (U1, U5, U17)
-- [ ] `res.explain(data)`: `mutual_info_bits`, `normalized`, `adjusted`, `top_value_by_cluster` (U15, R6)
-- [ ] `en.cluster` con despacho por tipo de entrada (U3) y tabla parámetro → entradas válidas (U10)
-- [ ] Errores de ambigüedad: ndarray posicional (U6), DataFrame cuadrado (advertencia), `threshold` + `knn`
-- [ ] `distance` en las aristas sólo para similitudes construidas por enredado (U2)
-- [ ] `tests/usage/` pasos 0, 1, 2, 3, 4, 6 y 7
-- [ ] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido (`knn`)
-- [ ] Benchmark de rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB)
+- [x] `_graphs/threshold.py`: candidatos por cuantiles, nulo por intercambio de aristas, ΔQ, desempate, `scan` (R1, D9)
+- [x] `Clustering`: atributos, `n_clusters`, `annotate`, `repr` con aviso de `random_state` (U1, U5, U17)
+- [x] `res.explain(data)`: `mutual_info_bits`, `normalized`, `adjusted`, `top_value_by_cluster` (U15, R6)
+- [x] `en.cluster` con despacho por tipo de entrada (U3) y tabla parámetro → entradas válidas (U10)
+- [x] Errores de ambigüedad: ndarray posicional (U6), DataFrame cuadrado (advertencia), `threshold` + `knn`
+- [x] `distance` en las aristas sólo para similitudes construidas por enredado (U2)
+- [x] `tests/usage/` pasos 0, 1, 2, 3, 4, 6 y 7
+- [x] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido (`knn`). En tabla, con `feature_entropy`: con el default provisional queda como `xfail` ligado a Q2
+- [ ] Benchmark de rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB). Medido en `benchmarks/performance/REPORT.md`: **no se cumple** → [ABIERTA Q12]
 
 ## Fase F5 — Multiplex y grafos atribuidos (SPEC §7.5, §7.7)
 
-- [ ] `Multiplex` (MutableMapping, `add_layer`, copia de capas, política de nodos) (U13, D10, D11)
-- [ ] `aggregate(method, layer_weights, normalize='mean')` (R5)
-- [ ] `to_multigraph()`
-- [ ] `en.cluster(mx, aggregate=, layer_weights=, normalize=)` (U14)
-- [ ] `how='reweight' | 'combine' | 'replace'` y su error sin `how` (U12)
-- [ ] `tests/usage/` paso 5
+- [x] `Multiplex` (MutableMapping, `add_layer`, copia de capas, política de nodos) (U13, D10, D11)
+- [x] `aggregate(method, layer_weights, normalize='mean')` (R5)
+- [x] `to_multigraph()`
+- [x] `en.cluster(mx, aggregate=, layer_weights=, normalize=)` (U14)
+- [x] `how='reweight' | 'combine' | 'replace'` y su error sin `how` (U12)
+- [x] `tests/usage/` paso 5
 
 ## Fase F6 — Release 0.1.0
 
-- [ ] `enredado.sklearn.EntropyGowerClustering` (`get_params`/`set_params`, `clone` en los tests) (U19)
+- [x] `enredado.sklearn.EntropyGowerClustering` (`get_params`/`set_params`, `clone` en los tests) (U19)
 - [ ] `viz.plot_multiplex_3d` (extra `[viz]`)
 - [ ] `README.es.md` derivado de `USAGE.md` y `README.md` (inglés) como su traducción (Q4)
 - [ ] `docs/USAGE.en.md`: traducción de `USAGE.md` (Q4)

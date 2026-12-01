@@ -72,6 +72,7 @@ def _matches(name: str, prefix: str) -> bool:
     return name == prefix or name.startswith(prefix if prefix.endswith("_") else prefix + ".")
 
 
+# D12: the prototype .puml is replaced by the rules of SPEC §5.2, checked here.
 @pytest.mark.parametrize(("prefix", "forbidden"), RULES)
 def test_dependency_rules(prefix: str, forbidden: tuple[str, ...]) -> None:
     for module, path in MODULES.items():

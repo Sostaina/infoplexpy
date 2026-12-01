@@ -6,6 +6,7 @@ networkx graphs and never imports the similarity code (SPEC §5.2).
 
 from __future__ import annotations
 
+import math
 from collections.abc import Hashable, Iterable, Iterator, Mapping, MutableMapping
 from typing import Literal
 
@@ -151,12 +152,16 @@ class Multiplex(MutableMapping[str, nx.Graph]):
         return "\n".join(lines)
 
     def _layer_edges(
-        self, name: str, weight: str, normalize: Normalize
+        self, name: str, weight: str, normalize: Normalize, both_directions: bool
     ) -> dict[tuple[Hashable, Hashable], float]:
         layer = self._layers[name]
         check_weights(layer, weight)
         simple = collapse_multigraph(layer, weight) if layer.is_multigraph() else layer
         edges = {(u, v): float(d.get(weight, 1)) for u, v, d in simple.edges(data=True)}
+        if both_directions:
+            # An undirected layer in a directed aggregate contributes both directions;
+            # they are expanded before normalizing so every layer weighs the same (R5).
+            edges.update({(v, u): w for (u, v), w in list(edges.items()) if u != v})
         if normalize is not None and edges:
             total = sum(edges.values())
             scale = total / len(edges) if normalize == "mean" else total
@@ -199,6 +204,12 @@ class Multiplex(MutableMapping[str, nx.Graph]):
         if not self._layers:
             raise ValueError("the multiplex has no layers.")
         weights = dict(layer_weights or {})
+        for key, value in weights.items():
+            ok = isinstance(value, int | float) and not isinstance(value, bool)
+            if not (ok and math.isfinite(value) and value >= 0):
+                raise ValueError(
+                    f"layer_weights[{key!r}] must be a finite number >= 0; got {value!r}."
+                )
         unknown = [k for k in weights if k not in self._layers]
         if unknown:
             raise KeyError(
@@ -212,19 +223,16 @@ class Multiplex(MutableMapping[str, nx.Graph]):
         for name, layer in self._layers.items():
             use_norm = None if method == "count" else normalize
             factor = 1.0 if method == "count" else float(weights.get(name, 1.0))
-            for (u, v), w in self._layer_edges(name, weight, use_norm).items():
+            expand = directed and not layer.is_directed()
+            for e, w in self._layer_edges(name, weight, use_norm, expand).items():
                 value = 1.0 if method == "count" else w * factor
-                pairs = [(u, v)]
-                if directed and not layer.is_directed() and u != v:
-                    pairs.append((v, u))
-                for e in pairs:
-                    key = e
-                    if not directed and e not in totals and (e[1], e[0]) in totals:
-                        key = (e[1], e[0])
-                    if method == "max":
-                        totals[key] = max(totals.get(key, 0.0), value)
-                    else:
-                        totals[key] = totals.get(key, 0.0) + value
+                edge = e
+                if not directed and e not in totals and (e[1], e[0]) in totals:
+                    edge = (e[1], e[0])
+                if method == "max":
+                    totals[edge] = max(totals.get(edge, 0.0), value)
+                else:
+                    totals[edge] = totals.get(edge, 0.0) + value
         n_layers = len(self._layers)
         for (u, v), w in totals.items():
             out.add_edge(u, v, **{weight: w / n_layers if method == "mean" else w})

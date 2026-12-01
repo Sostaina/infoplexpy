@@ -71,6 +71,11 @@ def encode(column: pd.Series, feature_type: FeatureType) -> Encoded:
                 f"column {name!r} was declared numeric but has non-numeric values.\n"
                 f"  Options: convert it first, or use feature_types={{{name!r}: 'categorical'}}"
             ) from err
+        if np.isinf(x).any():
+            raise ValueError(
+                f"column {name!r} has infinite values; the numeric range would be infinite.\n"
+                "  Options: replace them with NaN (treated as missing) or with finite values"
+            )
         return Encoded(name, feature_type, x, np.isnan(x), [])
     values = column.tolist()
     missing = np.array([is_missing(v) for v in values], dtype=bool)

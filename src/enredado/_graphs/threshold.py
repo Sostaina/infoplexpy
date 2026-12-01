@@ -203,7 +203,11 @@ def select_threshold(
     rng: np.random.Generator,
 ) -> ThresholdChoice:
     """Scan the candidate thresholds and keep the maximum ΔQ (ties → lowest threshold)."""
-    if isinstance(null_samples, bool) or not isinstance(null_samples, int) or null_samples < 0:
+    if (
+        isinstance(null_samples, bool)
+        or not isinstance(null_samples, int | np.integer)
+        or null_samples < 0
+    ):
         raise ValueError(f"null_samples must be a non-negative integer; got {null_samples!r}.")
     rows = []
     kept: dict[float, tuple[nx.Graph, list[set[Hashable]], float]] = {}

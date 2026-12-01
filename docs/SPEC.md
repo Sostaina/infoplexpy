@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador v3: incorpora las decisiones de la simulación de uso y de la investigación |
+| Estado | v4: implementada (F0–F6); pendientes del PO: Q1, Q2/R10, Q12 |
 | Fecha | 2026-11-30 |
 | Alcance | v0.1 (primera versión publicable) |
 | Fuente | `sandbox/multiplex_network.py`, `sandbox/draw_multiplex.py`, `sandbox/multiplex_network.puml` |
@@ -888,19 +888,19 @@ Cerradas:
 
 ## 16. Criterios de aceptación v0.1
 
-- [ ] `uv sync && uv run pytest` en verde en Windows y Linux, Python 3.12–3.14.
+- [ ] `uv sync && uv run pytest` en verde en Windows y Linux, Python 3.12–3.14. (Verde en Windows/3.12 local; el resto de la matriz corre en la CI cuando exista el remoto.)
 - [ ] Benchmark de ponderación ejecutado; `REPORT.md` escrito; Q2 cerrada y registrada como R10 en §3.1.
-- [ ] Las decisiones R1–R9 tienen tests o artefactos referenciados.
-- [ ] `docs/algorithm.md` cita los antecedentes (Dash & Liu, D'Orazio, van de Velden).
-- [ ] Cobertura ≥ 90 %; ruff y mypy estricto limpios.
-- [ ] Todos los bloques de `USAGE.md` tienen un test espejo que pasa.
-- [ ] Las decisiones U1–U20 y los defectos D1–D11 tienen tests referenciados.
-- [ ] Los cuatro tipos de grafo pasan la matriz de §12.2.
-- [ ] Las reglas de dependencia de §5.2 se verifican en `test_architecture.py`.
-- [ ] Paridad numérica con el prototipo (§12.4).
-- [ ] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido.
-- [ ] `uv build` produce una wheel que se instala e importa en un entorno limpio.
+- [x] Las decisiones R1–R9 tienen tests o artefactos referenciados.
+- [x] `docs/algorithm.md` cita los antecedentes (Dash & Liu, D'Orazio, van de Velden).
+- [x] Cobertura ≥ 90 %; ruff y mypy estricto limpios. (96 %.)
+- [x] Todos los bloques de `USAGE.md` tienen un test espejo que pasa.
+- [x] Las decisiones U1–U20 y los defectos D1–D11 tienen tests referenciados.
+- [x] Los cuatro tipos de grafo pasan la matriz de §12.2.
+- [x] Las reglas de dependencia de §5.2 se verifican en `test_architecture.py`.
+- [x] Paridad numérica con el prototipo (§12.4).
+- [ ] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido. (Se cumple en grafo y dirigido; en tabla sólo con `feature_entropy`: con el default provisional falla, pendiente de R10/Q2.)
+- [x] `uv build` produce una wheel que se instala e importa en un entorno limpio.
 - [ ] Nombre definitivo decidido (Q1) y aplicado en el código y los documentos.
-- [ ] README, `USAGE` y `algorithm` en español e inglés (Q4), con la versión en inglés al día respecto de la española.
-- [ ] `tests/test_privacy.py` y gitleaks en verde (AGENTS regla 9).
+- [x] README, `USAGE` y `algorithm` en español e inglés (Q4), con la versión en inglés al día respecto de la española.
+- [x] `tests/test_privacy.py` y gitleaks en verde (AGENTS regla 9).
 - [ ] Publicado en PyPI.

@@ -230,6 +230,10 @@ def _check_applicable(kind: str, values: Mapping[str, Any], defaults: Mapping[st
         raise TypeError(f"{name}= only applies to {where}.")
     if kind not in _ATTRIBUTE_INPUTS and values["attributes"] is not None:
         raise TypeError("attributes= only applies to graph input (a networkx graph).")
+    if kind not in _ATTRIBUTE_INPUTS and values["how"] is not None:
+        raise TypeError("how= only applies to graph input with attributes=.")
+    if values["mutual"] and values["knn"] is None:
+        raise TypeError("mutual= only applies with knn= (mutual k-nearest neighbours).")
 
 
 def _seeds(random_state: RandomState) -> tuple[int | None, np.random.Generator]:
@@ -293,7 +297,11 @@ def _build_and_detect(
             raise ValueError(f"knn must be an integer with 1 <= knn < n={n}; got {knn!r}.")
     elif isinstance(threshold, str):
         check_option("threshold", threshold, ("auto",))
-    elif not (isinstance(threshold, int | float) and 0 <= threshold <= 1):
+    elif (
+        isinstance(threshold, bool)
+        or not isinstance(threshold, int | float)
+        or not 0 <= threshold <= 1
+    ):
         raise ValueError(f"threshold must be 'auto' or a number in [0, 1]; got {threshold!r}.")
 
     def prepare(G: nx.Graph) -> nx.Graph:
@@ -458,7 +466,6 @@ def cluster(
         "rng": rng,
     }
 
-    distance_attribute = kind in ("table", "replace", "similarity", "distance")
     if kind in ("table", "replace"):
         if kind == "replace":
             assert isinstance(data, nx.Graph)
@@ -541,7 +548,13 @@ def cluster(
                 (
                     "input",
                     f"{describe_graph_type(data)} reweighted by attributes "
-                    f"{list(attributes or [])} (how='reweight')",
+                    f"{list(attributes or [])} (how='reweight')"
+                    + (
+                        f" ; {describe_graph_type(data)} → collapsed to "
+                        f"{describe_graph_type(G)} (sum of weights)"
+                        if data.is_multigraph()
+                        else ""
+                    ),
                 )
             )
         else:
@@ -550,7 +563,8 @@ def cluster(
             )
         H, communities, q = _detect_on_graph(run, G, weight, method, resolution, directed, seed)
 
-    if not distance_attribute:
+    if kind in ("reweight", "combine"):
+        # The weights changed, so a `distance` copied from the input would be stale.
         for _, _, d in H.edges(data=True):
             d.pop("distance", None)
     ordered, community_labels = canonical_partition(communities, _index(run))
@@ -592,11 +606,18 @@ def _detect_on_graph(
     seed: int | None,
 ) -> tuple[nx.Graph, list[set[Hashable]], float]:
     H, notes = prepare_graph(G, method, directed=directed, weight=weight)
-    if notes and run.summary:
-        key, value = run.summary[-1]
-        if "structure only" in value:
-            value = " ; ".join(notes)
-        run.summary[-1] = (key, value)
+    # SPEC §7.2: the repr says when the graph was collapsed or symmetrized.
+    for i, (key, value) in enumerate(run.summary):
+        if key != "input" or not notes:
+            continue
+        pending = list(notes)
+        collapse = [n for n in pending if "collapsed" in n]
+        if "structure only" in value and collapse:
+            value = collapse[0]
+            pending.remove(collapse[0])
+        if pending:
+            value = " ; ".join([value, *pending])
+        run.summary[i] = (key, value)
     communities = detect(H, method, resolution=resolution, weight=weight, seed=seed)
     return H, communities, modularity(H, communities, weight=weight, resolution=resolution)
 

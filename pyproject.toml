@@ -1,6 +1,6 @@
 [project]
 name = "infoplexpy"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Machine learning on graphs with information theory"
 readme = "README.md"
 license = "BSD-3-Clause"

@@ -2,7 +2,7 @@
 
 *Machine learning* sobre grafos con teoría de la información, construido sobre networkx y pandas.
 
-> **Estado:** en desarrollo (0.1.0.dev0). Se instala como `infoplexpy` y se importa como `infoplex`. [English version](README.md).
+> **Estado:** versión 0.1.0, todavía no publicada en PyPI. Se instala como `infoplexpy` y se importa como `infoplex`. [English version](README.md).
 
 Agrupa datos **mixtos** (números, categorías y listas de etiquetas, con faltantes), grafos de networkx (también dirigidos y multigrafos), matrices de similitud o de distancia y redes multiplex, siempre con la misma función. El resultado se explica en bits.
 

@@ -11,7 +11,7 @@ from infoplex._graphs.construction import graph
 from infoplex._result import Clustering
 from infoplex.multiplex import Multiplex
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 logging.getLogger("infoplex").addHandler(logging.NullHandler())
 

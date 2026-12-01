@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/) (before 1.0, breaking changes bump the minor).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-01
 
 ### Added
 - `ipx.cluster`: one entry point for tables, networkx graphs (the four types), similarity or

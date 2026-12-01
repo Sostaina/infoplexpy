@@ -2,7 +2,7 @@
 
 Machine learning on graphs with information theory, built on networkx and pandas.
 
-> **Status:** in development (0.1.0.dev0). Install `infoplexpy`, import `infoplex`. [Versión en español](README.es.md), which is the reference version.
+> **Status:** version 0.1.0, not yet on PyPI. Install `infoplexpy`, import `infoplex`. [Versión en español](README.es.md), which is the reference version.
 
 It clusters **mixed** data (numbers, categories and label lists, with missing values), networkx graphs (directed and multigraphs too), similarity or distance matrices and multiplex networks, always with the same function. The result is explained in bits.
 

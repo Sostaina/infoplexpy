@@ -104,31 +104,38 @@ def test_import_does_not_load_heavy_optional_modules() -> None:
     assert "sklearn" not in loaded
 
 
-def test_information_is_numpy_only() -> None:
-    if "enredado.information" not in MODULES:
-        pytest.skip("enredado.information not implemented yet")
-    loaded = _loaded_after("import enredado.information")
-    assert "pandas" not in loaded
-    assert "networkx" not in loaded
+def _transitive_imports(root: str) -> dict[str, set[str]]:
+    """Imports of ``root`` and of every enredado module it reaches.
 
-
-def test_multiplex_does_not_import_similarity() -> None:
-    # Importing enredado.multiplex runs enredado/__init__, which loads everything,
-    # so the rule is checked on the module's own imports (and its transitive
-    # imports inside enredado).
-    if "enredado.multiplex" not in MODULES:
-        pytest.skip("enredado.multiplex not implemented yet")
-    seen: set[str] = set()
-    stack = ["enredado.multiplex"]
+    Importing a subpackage runs ``enredado/__init__``, which loads the whole
+    library, so "does not load X in a clean process" (SPEC §12.4) is checked on
+    the import graph instead ([DECISIÓN] SPEC §12.4).
+    """
+    seen: dict[str, set[str]] = {}
+    stack = [root]
     while stack:
         module = stack.pop()
         if module in seen or module not in MODULES:
             continue
-        seen.add(module)
-        for name in _imports(MODULES[module]):
-            assert not _matches(name, "enredado._similarity"), f"{module} imports {name}"
-            if name.startswith("enredado.") and name in MODULES:
-                stack.append(name)
+        seen[module] = _imports(MODULES[module])
+        stack.extend(n for n in seen[module] if n in MODULES)
+    return seen
+
+
+@pytest.mark.parametrize(
+    ("root", "forbidden"),
+    [
+        ("enredado.information", ("pandas", "networkx")),
+        ("enredado.multiplex", ("enredado._similarity",)),
+    ],
+)
+def test_transitive_rules(root: str, forbidden: tuple[str, ...]) -> None:
+    if root not in MODULES:
+        pytest.skip(f"{root} not implemented yet")
+    for module, names in _transitive_imports(root).items():
+        for name in names:
+            bad = [f for f in forbidden if _matches(name, f)]
+            assert not bad, f"{root} reaches {name} through {module}"
 
 
 def test_graph_is_a_function() -> None:

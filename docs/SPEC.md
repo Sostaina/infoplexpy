@@ -707,7 +707,7 @@ Sobre DataFrames mixtos generados (n ∈ [2, 30], con NaN): las propiedades de �
 - **Reproducibilidad:** misma semilla → `labels.equals`.
 - **sklearn:** `clone`, `get_params`/`set_params` ida y vuelta.
 - **Paridad con el prototipo:** sin faltantes y con `multilabel_metric='cosine'`, Gower con `uniform` y `feature_entropy` coincide con `sandbox/multiplex_network.py` (`np.allclose`, con las entropías convertidas a nats para comparar). `similarity_entropy` difiere por D7, y eso se documenta. D1–D11 tienen cada uno un test.
-- **Arquitectura:** en un proceso limpio, `import enredado` no carga matplotlib ni sklearn; `enredado.multiplex` no carga `enredado._similarity`; `enredado.information` no carga pandas ni networkx; `enredado.graph` es una función, no un módulo.
+- **Arquitectura:** en un proceso limpio, `import enredado` no carga matplotlib ni sklearn; `enredado.multiplex` no carga `enredado._similarity`; `enredado.information` no carga pandas ni networkx; `enredado.graph` es una función, no un módulo. **[DECISIÓN]** Importar un subpaquete ejecuta `enredado/__init__`, que carga toda la biblioteca, así que las reglas de `information` y `multiplex` se verifican sobre el grafo de imports transitivo (estático); sólo `import enredado` se verifica en un proceso limpio.
 - **Privacidad** (`tests/test_privacy.py`, regla 9 de `AGENTS.md`): recorre los archivos versionados (`git ls-files`; si no hay git, el árbol menos lo ignorado) y falla si encuentra:
   - rutas absolutas de usuario (`C:\Users\`, `/home/`, `/Users/`);
   - direcciones de correo fuera de una lista blanca vacía por defecto;

@@ -10,7 +10,7 @@
 |---|---|---|
 | D | Documentación de definición | 🟢 casi completa |
 | F0 | Esqueleto del proyecto | ✅ |
-| F1 | Teoría de la información | ⬜ |
+| F1 | Teoría de la información | ✅ |
 | F2 | Similitud + benchmark de ponderación | ⬜ |
 | F3 | Grafos y comunidades | ⬜ |
 | F4 | `en.cluster` y resultado | ⬜ |
@@ -48,6 +48,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [ ] En caso de empate de umbrales, se elige el más bajo
 - [ ] `explain.normalized = I/H(C)`; multi-etiqueta → la etiqueta más informativa
 - [ ] Subpaquetes internos con `_`
+- [ ] Tests de arquitectura de `information` y `multiplex`: estáticos sobre el grafo de imports (SPEC §12.4)
 - [ ] `test_privacy.py` exceptúa a `AGENTS.md` y `SPEC.md` de los patrones de rutas y conexión (lista explícita)
 
 ---
@@ -86,12 +87,12 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 ## Fase F1 — Teoría de la información (SPEC §7.9)
 
-- [ ] `discrete_entropy` (bits, Miller–Madow convertida a la base)
-- [ ] `histogram_entropy` (FD, fallback √n, NaN, vacío)
-- [ ] `mutual_information` (bits)
-- [ ] `adjusted_mutual_information` (AMI con `math.lgamma`, R6)
-- [ ] Tests: valores conocidos, paridad con sklearn (MI / ln 2, AMI)
-- [ ] `enredado.information` no importa pandas ni networkx (test de arquitectura)
+- [x] `discrete_entropy` (bits, Miller–Madow convertida a la base)
+- [x] `histogram_entropy` (FD, fallback √n, NaN, vacío)
+- [x] `mutual_information` (bits)
+- [x] `adjusted_mutual_information` (AMI con `math.lgamma`, R6)
+- [x] Tests: valores conocidos, paridad con sklearn (MI / ln 2, AMI)
+- [x] `enredado.information` no importa pandas ni networkx (test de arquitectura)
 
 ## Fase F2 — Similitud (SPEC §7.3, §7.14, §12.6)
 

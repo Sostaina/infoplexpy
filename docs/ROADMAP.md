@@ -4,18 +4,19 @@
 > Las tareas apuntan a su contrato en [`SPEC.md`](SPEC.md) (§) y a sus decisiones (U*, R*, D*).
 > **Regla:** al terminar una tarea se marca aquí **en el mismo cambio** que la implementa (ver [`AGENTS.md`](../AGENTS.md)).
 
-**Estado actual:** F0–F5 implementadas; F6 lista salvo lo que depende del PO (nombre Q1, default de ponderación R10/Q2, rendimiento Q12) y del remoto de GitHub (CI, hosting de la documentación, publicación).
+**Estado actual:** la 0.1 local está cerrada (F0–F6). Lo que falta es la Fase P (publicación), que espera el remoto de GitHub, Q1 y Q12.
 
 | Fase | Qué entrega | Estado |
 |---|---|---|
 | D | Documentación de definición | ✅ |
 | F0 | Esqueleto del proyecto | ✅ |
 | F1 | Teoría de la información | ✅ |
-| F2 | Similitud + benchmark de ponderación | 🟡 falta el benchmark (tras F4) |
+| F2 | Similitud + benchmark de ponderación | ✅ |
 | F3 | Grafos y comunidades | ✅ |
-| F4 | `en.cluster` y resultado | 🟡 falta el objetivo de rendimiento (Q12) |
+| F4 | `en.cluster` y resultado | ✅ (rendimiento → Fase P, Q12) |
 | F5 | Multiplex y grafos atribuidos | ✅ |
-| F6 | sklearn, viz, docs y release 0.1.0 | 🟡 código y docs listos; faltan decisiones del PO (Q1, Q2/R10, Q12), remoto y publicación |
+| F6 | sklearn, viz, docs y release 0.1.0 | ✅ local (publicación → Fase P) |
+| P | Publicación: remoto, CI, hosting, Q1, Q12, PyPI | ⬜ espera el remoto |
 
 F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
@@ -30,7 +31,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Q4: inglés en el código; documentos de diseño en español; documentación de usuario en español e inglés, donde manda el español
 - [x] Sacar `sandbox/jackard_analysis.py`, que exponía el esquema de una base de datos real (AGENTS regla 9)
 
-### Antes de publicar (no bloquean F0–F5)
+### Antes de publicar (Fase P)
 - [ ] **Q12: rendimiento de `threshold='auto'`** (n = 200 ≈ 150 s; objetivo n = 5 000 < 120 s). El PO decidió dejarla abierta como limitación conocida de la 0.1 (2026-12-01). Opciones en `benchmarks/performance/REPORT.md`
 - [ ] Q1: nombre definitivo (candidatos: `enredado`, `madeja`, `renyi`, `entropx`; verificar PyPI, GitHub y pronunciación en inglés)
 - [ ] Cuenta u organización de GitHub y remoto (necesaria para correr la CI)
@@ -38,9 +39,9 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 ### Se cierran con el benchmark de F2 (decide el PO sobre el `REPORT.md`)
 > Benchmark ejecutado: **propuesta R10** → default `uniform`, `similarity_entropy` sigue experimental, sin submuestreo. El default actual es el peor (ARI mediano 0.17). Ver `benchmarks/weighting/REPORT.md`.
-- [ ] Q2: rediseñar el estimador de entropía de `inverse_similarity_entropy` (por ejemplo, normalizado por tipo) y volver a correr el benchmark. El default se mantiene (R10)
-- [ ] Q10: eliminar o mantener como experimental `similarity_entropy`
-- [ ] Q11: estimar la entropía sobre una submuestra de pares
+- [x] Q2: el PO mantiene el default (R10, 2026-12-01); el rediseño del estimador pasa al backlog v0.2
+- [x] Q10: `similarity_entropy` se mantiene como experimental (PO, 2026-12-01)
+- [x] Q11: no se submuestrean pares en v0.1 (PO, 2026-12-01)
 - [ ] El PO corre sus experimentos con datos reales **fuera del repositorio** y aporta sólo resultados agregados, si existen (AGENTS regla 9)
 
 ### Para revisar por el PO (no bloquean; marcadas `[DECISIÓN]` en la SPEC)
@@ -123,12 +124,12 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Tests de propiedades (hypothesis) de la SPEC §7.3
 - [x] Tests de regresión D1, D2, D3, D5, D6, D7, D13
 - [x] Paridad con el prototipo (`multilabel_metric="cosine"`, sin NaN) (SPEC §12.4)
-- [ ] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecutó después de F4, porque mide el ARI de `en.cluster`
+- [x] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecutó después de F4, porque mide el ARI de `en.cluster`
   - [x] Generador sintético: clusters plantados, variables informativas y de ruido de cada tipo, NaN
   - [x] Estimador homogéneo de Dash & Liu como alternativa (N1): anula las categóricas, no se adopta
   - [x] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo): no fue viable en la sesión (R sin `manydist`); documentado en el REPORT
   - [x] Ejecutar, escribir `benchmarks/weighting/REPORT.md` y registrar R10 en la SPEC §3.1 como `[PROPUESTA]`
-  - [x] **El PO decide R10** (2026-12-01): se mantiene `inverse_similarity_entropy`. Q2 pasa a ser el rediseño del estimador; Q10 y Q11 siguen abiertas
+  - [x] **El PO decide R10** (2026-12-01): se mantiene `inverse_similarity_entropy`; Q2 pasa a ser el rediseño del estimador (v0.2); Q10 → `similarity_entropy` sigue experimental; Q11 → sin submuestreo en v0.1
   - [x] Actualizar los defaults en la SPEC, USAGE y el código según el resultado (sin cambios: el PO mantiene el default)
 
 ## Fase F3 — Grafos y comunidades (SPEC §7.4, §7.6, §7.11, §9)
@@ -152,7 +153,6 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `distance` en las aristas sólo para similitudes construidas por enredado (U2)
 - [x] `tests/usage/` pasos 0, 1, 2, 3, 4, 6 y 7
 - [x] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido (`knn`). En tabla, con `feature_entropy`: con el default provisional queda como `xfail` ligado a Q2
-- [ ] Benchmark de rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB). Medido en `benchmarks/performance/REPORT.md`: **no se cumple** → [ABIERTA Q12]
 
 ## Fase F5 — Multiplex y grafos atribuidos (SPEC §7.5, §7.7)
 
@@ -172,11 +172,19 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `docs/algorithm.en.md`: traducción de `docs/algorithm.md` (Q4)
 - [x] `docs/algorithm.md`: descripción formal y antecedentes (R9)
 - [x] Herramienta de documentación: **[DECISIÓN]** mkdocs-material (MIT), `mkdocs.yml` con navegación es/en y grupo `docs`
-- [ ] Hosting de la documentación (requiere el remoto de GitHub)
 - [x] Cobertura ≥ 90 % (96 %) y mypy estricto (SPEC §16)
-- [ ] CI verde en GitHub Actions (requiere el remoto)
 - [x] `uv build` + instalación limpia (verificada en un entorno nuevo: import, `en.cluster` y el error de `viz` sin el extra)
-- [ ] Publicar en PyPI (sólo el PO: requiere el nombre definitivo Q1, R10/Q2 y Q12)
+
+## Fase P — Publicación (decisión del PO, 2026-12-01: fuera de la 0.1 local)
+
+Arranca cuando exista el remoto de GitHub. Las decisiones que la bloquean están arriba, en "Antes de publicar".
+
+- [ ] Remoto de GitHub y correo de los commits (`noreply`)
+- [ ] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct`
+- [ ] Hosting de la documentación (`mkdocs.yml` listo)
+- [ ] Q12: rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB), hoy limitación conocida. Ver `benchmarks/performance/REPORT.md`
+- [ ] Q1: nombre definitivo aplicado en el código y los documentos
+- [ ] Publicar en PyPI
 
 ---
 

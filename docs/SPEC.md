@@ -878,17 +878,19 @@ F2 y F3 pueden avanzar en paralelo.
 |---|---|---|---|
 | Q1 | **Nombre definitivo de la biblioteca** (paquete, import y alias). `enredado` es el nombre de trabajo (antes `enred`) y con él se construye desde F0. | Publicación (F6) | Decisión del PO. Candidatos: `enredado`, `madeja`, `renyi`, `entropx`, todos libres en PyPI (`enredado` verificado el 2026-11-30). |
 | Q2 | ¿Con qué estimador de entropía se calcula el default `inverse_similarity_entropy` para que no sesgue por tipo (N1)? | Siguiente iteración | El PO decidió mantener el default (R10). Queda abierto rediseñar el estimador; se evalúa con `benchmarks/weighting/run.py`. |
-| Q10 | ¿Se elimina `similarity_entropy` (w = H, sin respaldo) o queda como experimental? | F2 | Benchmark ejecutado: propuesta de mantenerla experimental (R10). Falta la decisión del PO. |
 | Q12 | Rendimiento de `threshold='auto'`: el objetivo de §11 no se cumple (n = 200 ≈ 150 s). ¿Bajar defaults (`candidates`, `null_samples`), escaneo en dos etapas, backend Leiden acelerado opcional, `knn` por defecto para n grande o reescribir el objetivo? | — | **El PO decidió dejarla abierta (2026-12-01):** es una limitación conocida de la 0.1; no se cambian los defaults. Opciones en `benchmarks/performance/REPORT.md`. |
-| Q11 | Para `inverse_similarity_entropy` con O(n²) pares: ¿estimar sobre una submuestra de pares (rendimiento y la no independencia, Paninski 2003)? | F2 | Benchmark ejecutado: propuesta de no submuestrear en v0.1, porque la similitud no es el cuello de botella (R10). Falta la decisión del PO. |
 
 Cerradas:
 - **Con la simulación:** Q5 (scipy: la supra-adyacencia pasa a v0.2), Q7 (sin `impute`/`neutral`) y Q8 (grafo atribuido → `how=`).
+- **Con el benchmark (R10, decisiones del PO del 2026-12-01):** se mantiene el default `inverse_similarity_entropy` (el estimador sigue abierto en Q2); Q10 → `similarity_entropy` se mantiene como experimental; Q11 → no se submuestrean pares en v0.1.
 - **Con la investigación (§3.1):** nombre de la clase → `EntropyGowerClustering`, sin la sigla EGC (R9); Q3 → BSD-3-Clause (R4); Q4 → inglés en código, docstrings y errores; documentos de diseño sólo en español; documentación de usuario (README, USAGE, `algorithm.md`, sitio) en español e inglés, donde manda el español (confirmada por el PO el 2026-11-30); Q6 → Jaccard (R3); Q9 → normalizar por capa con `normalize='mean'` (R5).
 
 ## 16. Criterios de aceptación v0.1
 
-- [ ] `uv sync && uv run pytest` en verde en Windows y Linux, Python 3.12–3.14. (Verde en Windows/3.12 local; el resto de la matriz corre en la CI cuando exista el remoto.)
+**[DECISIÓN del PO, 2026-12-01]** Los criterios se separan en dos: la 0.1 local (implementación, cerrada) y la publicación (Fase P del ROADMAP), que depende del remoto de GitHub, de Q1 y de Q12.
+
+### v0.1 local
+
 - [x] Benchmark de ponderación ejecutado; `REPORT.md` escrito; decisión registrada como R10 en §3.1 (se mantiene el default; el estimador queda abierto en Q2).
 - [x] Las decisiones R1–R9 tienen tests o artefactos referenciados.
 - [x] `docs/algorithm.md` cita los antecedentes (Dash & Liu, D'Orazio, van de Velden).
@@ -898,9 +900,15 @@ Cerradas:
 - [x] Los cuatro tipos de grafo pasan la matriz de §12.2.
 - [x] Las reglas de dependencia de §5.2 se verifican en `test_architecture.py`.
 - [x] Paridad numérica con el prototipo (§12.4).
-- [ ] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido. (Se cumple en grafo y dirigido; en tabla sólo con `feature_entropy`: con el default provisional falla, pendiente de R10/Q2.)
 - [x] `uv build` produce una wheel que se instala e importa en un entorno limpio.
-- [ ] Nombre definitivo decidido (Q1) y aplicado en el código y los documentos.
 - [x] README, `USAGE` y `algorithm` en español e inglés (Q4), con la versión en inglés al día respecto de la española.
 - [x] `tests/test_privacy.py` y gitleaks en verde (AGENTS regla 9).
+- [x] Uso en Windows / Python 3.12 en verde (`uv run pytest`).
+- [x] SBM: ARI ≥ 0.9 en grafo y dirigido; en tabla con `feature_entropy`. Con el default `inverse_similarity_entropy` no se alcanza: el PO lo mantiene (R10) y se revisa con el rediseño del estimador (Q2, v0.2); el caso queda como `xfail` estricto.
+
+### Publicación (Fase P)
+- [ ] `uv sync && uv run pytest` en verde en la CI: Windows y Linux, Python 3.12–3.14.
+- [ ] Nombre definitivo decidido (Q1) y aplicado en el código y los documentos.
+- [ ] Rendimiento de §11 (Q12) resuelto o con el objetivo reescrito.
+- [ ] Documentación publicada.
 - [ ] Publicado en PyPI.

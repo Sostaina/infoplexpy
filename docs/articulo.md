@@ -1,6 +1,13 @@
-# Clustering de Gower ponderado por entropía: el algoritmo y lo que muestran los datos
+---
+template: neutro
+title: "Clustering de Gower ponderado por entropía"
+subtitle: "El algoritmo de InfoplexPy y lo que muestran los datos"
+eyebrow: "Borrador de artículo"
+date: "1 de diciembre de 2026"
+organization: "The InfoplexPy developers"
+---
 
-> Borrador de artículo. Fecha: 2026-12-01. Todos los números salen de los scripts del repositorio (`benchmarks/weighting/run.py`, `benchmarks/performance/run.py`) y de los tests; las referencias, de [`RESEARCH.md`](RESEARCH.md), con su marca de verificación.
+> Borrador de artículo. Fecha: 2026-12-01. Todos los números salen de los scripts del repositorio (`benchmarks/weighting/run.py`, `benchmarks/performance/run.py`, `benchmarks/article/make_figures.py`) y de los tests; las referencias, de [`RESEARCH.md`](RESEARCH.md), con su marca de verificación.
 
 ## Resumen
 
@@ -25,8 +32,8 @@ Quien quiere agrupar una tabla mixta se topa con cuatro problemas:
 
 Para las filas i, j y las variables k:
 
-```latex
-S_{ij} = \frac{\sum_k w_k\,\delta_{ijk}\,s_{ijk}}{\sum_k w_k\,\delta_{ijk}}
+```math
+S_{ij} = \frac{\sum_k w_k \delta_{ijk} s_{ijk}}{\sum_k w_k \delta_{ijk}}
 ```
 
 - Numérica: s = 1 − |xᵢ − xⱼ| / Rₖ, recortada a [0, 1].
@@ -50,10 +57,10 @@ Las entropías se miden en bits, con histograma de Freedman–Diaconis y correcc
 
 ### 2.3 Del grafo a las comunidades
 
-1. **Grafo:** umbral sobre S, o los k vecinos más similares (kNN).
-2. **Umbral automático:** para cada umbral candidato t se calcula ΔQₜ = Qₜ − Q̄ₜ^nulo, donde el nulo es la modularidad media del mismo detector sobre versiones del grafo que conservan los grados (intercambio de aristas). Se elige el máximo ΔQ. Esto corrige que los grafos dispersos aleatorios ya tengan una Q alta (Guimerà et al. 2004 [V]).
-3. **Comunidades:** Leiden con modularidad (Traag et al. 2019 [V]); dirigida en grafos dirigidos (Leicht & Newman 2008 [V]).
-4. **Explicación:** información mutua en bits y AMI (Vinh et al. 2010 [V]) entre cada variable y los clusters.
+- **Grafo:** umbral sobre S, o los k vecinos más similares (kNN).
+- **Umbral automático:** para cada umbral candidato t se calcula ΔQₜ = Qₜ − Q̄ₜ^nulo, donde el nulo es la modularidad media del mismo detector sobre versiones del grafo que conservan los grados (intercambio de aristas). Se elige el máximo ΔQ. Esto corrige que los grafos dispersos aleatorios ya tengan una Q alta (Guimerà et al. 2004 [V]).
+- **Comunidades:** Leiden con modularidad (Traag et al. 2019 [V]); dirigida en grafos dirigidos (Leicht & Newman 2008 [V]).
+- **Explicación:** información mutua en bits y AMI (Vinh et al. 2010 [V]) entre cada variable y los clusters.
 
 ## 3. Experimentos
 
@@ -61,25 +68,17 @@ Las entropías se miden en bits, con histograma de Freedman–Diaconis y correcc
 
 **Diseño.** k = 4 clusters y seis variables: una informativa y una de ruido por tipo. Se varió n ∈ {100, 300}, la proporción de faltantes ∈ {0 %, 10 %} y los niveles de la categórica de ruido ∈ {3, 10}, con 5 semillas. Todas las estrategias pasan por la misma tubería, con dos grafos: kNN (k = 10, 40 conjuntos) y umbral automático (`candidates=8`, `null_samples=3`, sólo n = 100, 20 conjuntos).
 
-**ARI frente a los clusters plantados.**
+La figura 1 muestra el ARI de cada estrategia frente a los clusters plantados. El default queda último con las dos construcciones de grafo (mediana 0.17), y `similarity_entropy` queda primera (0.82 con kNN y 0.77 con el umbral automático).
 
-| Estrategia | kNN: mediana | kNN: cuartil inferior | Auto: mediana | Auto: cuartil inferior |
-|---|---|---|---|---|
-| `similarity_entropy` | 0.82 | 0.71 | 0.77 | 0.70 |
-| inversa, estimador binario | 0.44 | 0.36 | 0.47 | 0.38 |
-| `uniform` | 0.38 | 0.30 | 0.44 | 0.25 |
-| `feature_entropy` | 0.38 | 0.19 | 0.53 | 0.44 |
-| `inverse_similarity_entropy` (default) | **0.17** | 0.02 | **0.17** | 0.02 |
+![ARI de cada estrategia de ponderación](figures/fig1_ari_ponderacion.png)
 
-**Peso medio que recibe cada variable de ruido según su tipo** (kNN). Sin sesgo, las tres columnas serían iguales.
+*Figura 1. ARI frente a los clusters plantados, por estrategia de ponderación. Punto grande: mediana; barra: cuartiles 25–75 %; puntos claros: cada conjunto. En naranja, el default.*
 
-| Estrategia | Numérica | Categórica | Multi-etiqueta | Máx / mín |
-|---|---|---|---|---|
-| `uniform` | 0.17 | 0.17 | 0.17 | 1.0 |
-| `feature_entropy` | 0.19 | 0.15 | 0.19 | 1.3 |
-| `similarity_entropy` | 0.29 | 0.04 | 0.16 | 7.1 |
-| `inverse_similarity_entropy` | 0.05 | **0.40** | 0.10 | 7.5 |
-| inversa, estimador binario | 0.23 | **0.00** | 0.32 | ∞ |
+La figura 2 explica por qué: muestra el peso medio que recibe cada variable de ruido según su tipo. Sin sesgo, las tres barras de cada estrategia serían iguales a 1/6, como en `uniform`. El default le da a la categórica de ruido 0.40 (siete veces más que a la numérica); el estimador binario le da 0.00.
+
+![Peso de cada variable de ruido por tipo](figures/fig2_sesgo_por_tipo.png)
+
+*Figura 2. Peso medio normalizado de las variables de ruido, por tipo y estrategia (grafo kNN, 40 conjuntos). La línea punteada marca el reparto igual entre las seis variables.*
 
 **Peso de las variables informativas sobre el de las de ruido** (mediana): entre 0.82 y 1.06 en todas las estrategias. Ninguna le da más peso a lo que separa los clusters.
 
@@ -89,12 +88,12 @@ Las entropías se miden en bits, con histograma de Freedman–Diaconis y correcc
 
 En los datos sintéticos que trae la biblioteca (`load_libraries`, 48 bibliotecas, 4 grupos, con la variable de ruido `municipio` de 10 categorías) y en una versión de 300 filas (`make_libraries`):
 
-| Estrategia | ARI, n = 48 | Clusters | ARI, n = 300 | Clusters |
-|---|---|---|---|---|
-| `similarity_entropy` | 0.89 | 7 | 0.99 | 5 |
-| `uniform` | 0.68 | 6 | 0.72 | 4 |
-| `feature_entropy` | 0.63 | 6 | 0.81 | 4 |
-| `inverse_similarity_entropy` | 0.01 | 11 | 0.00 | 10 |
+| Estrategia | n = 48: ARI (clusters) | n = 300: ARI (clusters) |
+|---|---|---|
+| `similarity_entropy` | 0.89 (7) | 0.99 (5) |
+| `uniform` | 0.68 (6) | 0.72 (4) |
+| `feature_entropy` | 0.63 (6) | 0.81 (4) |
+| `inverse_similarity_entropy` | 0.01 (11) | 0.00 (10) |
 
 Con el default, los clusters salen por municipio: la variable de ruido recibe el 52 % del peso.
 
@@ -102,17 +101,21 @@ En una tabla con bloques plantados y sin variables de ruido (3 bloques de 20, um
 
 ### 3.3 El modelo nulo del umbral
 
+La figura 3 muestra el barrido de umbrales en los datos de ejemplo. La Q cruda sigue subiendo hasta los umbrales más altos, donde el grafo ya se está fragmentando; la Q del modelo nulo sube con ella. ΔQ tiene un máximo claro en 0.63 y se desploma en el umbral más alto, donde la Q cruda todavía vale 0.70.
+
+![Barrido de umbrales con el modelo nulo](figures/fig3_umbral_modelo_nulo.png)
+
+*Figura 3. Modularidad cruda, modularidad del modelo nulo y su diferencia ΔQ para cada umbral candidato en `load_libraries()` con `weighting='uniform'`. La línea punteada es el umbral elegido.*
+
 Sobre un grafo aleatorio disperso (Erdős–Rényi, n = 120, p = 0.03), la modularidad cruda supera 0.4, pero ΔQ queda por debajo de 0.1: el nulo reconoce que no hay estructura. Este es el caso que haría fallar a la regla del prototipo (máxima Q cruda), que elegía el grafo más fragmentado.
 
 ### 3.4 Rendimiento
 
-Tiempo de `ipx.cluster` con el umbral automático (p = 20, con `tracemalloc`, que infla los tiempos ~2×):
+La figura 4 compara el tiempo de `ipx.cluster` con tres construcciones de grafo (p = 20). Con los defaults del umbral automático, n = 200 tardó 81 s en la corrida de la figura (50 s en otra: el tiempo varía con la carga de la máquina); con 10 candidatos y 3 nulos, 17.5 s; con kNN, 0.3 s. El tiempo con el umbral automático crece aproximadamente como n², así que la meta de n = 5 000 en menos de 120 s queda fuera de alcance.
 
-| n | Default (20 candidatos, 10 nulos) | 10 candidatos, 3 nulos | kNN |
-|---|---|---|---|
-| 50 | 22 s | 3.7 s | 0.1 s |
-| 100 | 50 s | 8.0 s | 0.2 s |
-| 200 | 151 s | 28 s | 0.4 s |
+![Tiempo de ipx.cluster según la construcción del grafo](figures/fig4_rendimiento.png)
+
+*Figura 4. Tiempo de `ipx.cluster` en `make_libraries(n, n_noise_features=16)`, en escala logarítmica. Una corrida por punto en la máquina de desarrollo.*
 
 El 77 % del tiempo es Leiden de networkx (Python puro), que corre 220 veces por llamada; el intercambio de aristas ya está vectorizado y pesa el 17 %. La memoria no es un problema (< 30 MiB).
 
@@ -139,10 +142,13 @@ La tubería de `InfoplexPy` resuelve el problema práctico: agrupar con una lín
 
 ## Reproducir
 
+El primer script imprime las tablas del benchmark de ponderación (unos 4 minutos); el segundo, la escala de tiempos; el tercero regenera las figuras 1 a 4 (unos 8 minutos).
+
 ```bash
 uv sync
-uv run python benchmarks/weighting/run.py        # tablas de §3.1 (~4 min)
-uv run python benchmarks/performance/run.py      # tabla de §3.4
+uv run python benchmarks/weighting/run.py
+uv run python benchmarks/performance/run.py
+uv run python benchmarks/article/make_figures.py
 uv run pytest tests/test_sbm.py tests/graphs/test_threshold.py
 ```
 

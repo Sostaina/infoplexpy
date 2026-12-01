@@ -31,3 +31,6 @@ Thumbs.db
 # Configuración local de Claude Code
 .claude/settings.local.json
 site/
+
+# Documentos generados con md-to-docs (se regeneran desde el .md)
+docs/*.docx

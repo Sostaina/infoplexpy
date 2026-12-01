@@ -12,7 +12,7 @@
 | F0 | Esqueleto del proyecto | ✅ |
 | F1 | Teoría de la información | ✅ |
 | F2 | Similitud + benchmark de ponderación | 🟡 falta el benchmark (tras F4) |
-| F3 | Grafos y comunidades | ⬜ |
+| F3 | Grafos y comunidades | ✅ |
 | F4 | `en.cluster` y resultado | ⬜ |
 | F5 | Multiplex y grafos atribuidos | ⬜ |
 | F6 | sklearn, viz, docs y release 0.1.0 | ⬜ |
@@ -52,6 +52,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [ ] Firma de `WeightingStrategy`: `fn(feature, similarity, comparable) -> float`
 - [ ] `res.weights` ordenado por peso descendente; `missing='raise'` salta sólo con pares sin variables comparables
 - [ ] `node_table` con un atributo inexistente → `KeyError`
+- [ ] `_graphs.construction` importa `_similarity.conversion` (SPEC §5.2)
 - [ ] Paridad con el prototipo con listas de una sola etiqueta (el prototipo falla con listas más largas o vacías)
 - [ ] Tests de arquitectura de `information` y `multiplex`: estáticos sobre el grafo de imports (SPEC §12.4)
 - [ ] `test_privacy.py` exceptúa a `AGENTS.md` y `SPEC.md` de los patrones de rutas y conexión (lista explícita)
@@ -124,14 +125,14 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 ## Fase F3 — Grafos y comunidades (SPEC §7.4, §7.6, §7.11, §9)
 
-- [ ] `_graphs/utils.py`: detección de tipo, colapso de multigrafos, simetrización (suma)
-- [ ] `en.graph(similarity= | distance=, threshold= | knn=, mutual=, symmetrize=)`: todos los nodos (D4), NaN sin arista, `weight` + `distance`
+- [x] `_graphs/utils.py`: detección de tipo, colapso de multigrafos, simetrización (suma)
+- [x] `en.graph(similarity= | distance=, threshold= | knn=, mutual=, symmetrize=)`: todos los nodos (D4), NaN sin arista, `weight` + `distance`
 - [x] `en.node_table(G, attributes=)`
-- [ ] `_community/backends.py`: `leiden` (con `metric="modularity"`, R2), `louvain`, `greedy_modularity`, `label_propagation`
-- [ ] Política `directed='native' | 'symmetrize' | 'error'` con errores accionables (U4)
-- [ ] `_community/partition.py`: etiquetas canónicas (U18)
-- [ ] Test de la matriz de tipos de grafo × métodos × políticas (SPEC §12.2)
-- [ ] Test: Leiden devuelve comunidades conexas (SBM)
+- [x] `_community/backends.py`: `leiden` (con `metric="modularity"`, R2), `louvain`, `greedy_modularity`, `label_propagation`
+- [x] Política `directed='native' | 'symmetrize' | 'error'` con errores accionables (U4)
+- [x] `_community/partition.py`: etiquetas canónicas (U18)
+- [x] Test de la matriz de tipos de grafo × métodos × políticas (SPEC §12.2)
+- [x] Test: Leiden devuelve comunidades conexas (SBM)
 
 ## Fase F4 — `en.cluster` y resultado (SPEC §7.1, §7.2, §7.8, §7.10)
 

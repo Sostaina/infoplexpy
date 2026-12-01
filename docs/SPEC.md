@@ -226,6 +226,7 @@ graph TD
     result --> information
     similarity --> information
     multiplex --> graphs
+    graphs -. "sólo conversion" .-> similarity
     community --> graphs
     sklearn --> api
     viz --> multiplex
@@ -235,6 +236,7 @@ graph TD
 - `_similarity` no importa networkx (`similarity(G, ...)` recibe la tabla ya extraída por `_api` vía `_graphs.attributes.node_table`).
 - `_community` no sabe de dónde vino el grafo.
 - `multiplex` **no importa `_similarity`**: sólo maneja grafos.
+- **[DECISIÓN]** `_graphs.construction` importa `_similarity.conversion` (distancia → similitud, sin networkx) y nada más de `_similarity`. `_graphs.utils`, que es lo que usa `multiplex`, no importa `_similarity`.
 - `sklearn.py` no importa `sklearn`.
 - `datasets` sólo importa numpy, pandas y networkx; **ningún** módulo de la biblioteca importa `datasets` (es sólo para usuarios, tests y benchmarks).
 - `import enredado` no carga matplotlib.

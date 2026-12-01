@@ -48,7 +48,20 @@ RULES: list[tuple[str, tuple[str, ...]]] = [
     ("enredado.information", ("pandas", "networkx", "enredado._", "enredado.multiplex")),
     ("enredado._similarity", ("networkx", "enredado._graphs", "enredado._community")),
     ("enredado._community", ("enredado._similarity", "enredado._api", "enredado.multiplex")),
-    ("enredado._graphs", ("enredado._similarity", "enredado._api")),
+    # _graphs may use only the distance → similarity conversion ([DECISIÓN] SPEC §5.2).
+    (
+        "enredado._graphs",
+        (
+            "enredado._similarity.api",
+            "enredado._similarity.gower",
+            "enredado._similarity.weighting",
+            "enredado._similarity.kernels",
+            "enredado._similarity.types",
+            "enredado._api",
+            "enredado._community",
+        ),
+    ),
+    ("enredado._graphs.utils", ("enredado._similarity",)),
     ("enredado.multiplex", ("enredado._similarity", "enredado._api")),
     ("enredado.sklearn", ("sklearn",)),
     ("enredado.datasets", ("enredado._", "enredado.multiplex", "enredado.information")),

@@ -245,7 +245,7 @@ graph TD
 ```python
 # enredado/__init__.py
 from enredado._api import cluster
-from enredado._similarity.api import similarity
+from enredado._api import similarity            # [DECISIÓN] ver abajo
 from enredado._graphs.construction import graph
 from enredado._graphs.attributes import node_table
 from enredado._result import Clustering
@@ -256,6 +256,8 @@ __all__ = ["cluster", "similarity", "graph", "node_table",
 ```
 
 Convención de import en la documentación: `import enredado as en`.
+
+**[DECISIÓN]** `en.similarity` vive en `_api.py`, no en `_similarity/api.py`: acepta grafos y para eso llama a `node_table`, pero `_similarity` no puede importar networkx ni `_graphs` (§5.2). `_similarity/api.py` expone `similarity_table`, que sólo recibe DataFrames.
 
 Lo que empieza con `_` es privado. SemVer; antes de 1.0, los cambios incompatibles suben el minor y quedan en `CHANGELOG.md`. Ninguna función pública imprime (usan el logger `"enredado"`) ni muta sus argumentos.
 
@@ -390,7 +392,9 @@ Vacío vs. vacío = 1; vacío vs. no vacío = 0. `[]` **no** es faltante; sólo 
 | `feature_entropy` | H(variable): `histogram_entropy` (numéricas), `discrete_entropy` de frecuencias (categóricas) o de etiquetas (multi-etiqueta) |
 | `similarity_entropy` | `histogram_entropy({sᵢⱼₖ : i<j, δ=1})`. **Experimental**: premia variables sin estructura, al revés que Dash & Liu (R8). |
 | `inverse_similarity_entropy` | 1/H si H > 0, si no 0. Antecedente: Dash & Liu (2000, 2002). |
-| callable | protocolo `WeightingStrategy` |
+| callable | protocolo `WeightingStrategy`: `fn(feature: pd.Series, similarity: ndarray, comparable: ndarray) -> float`, con la columna original, la matriz sᵢⱼₖ (n × n) y la máscara δᵢⱼₖ. Devuelve un peso finito ≥ 0. **[DECISIÓN]** |
+
+`res.weights` / `S.attrs["enredado"]["weights"]` se ordena por `weight` descendente, como en USAGE Paso 6. **[DECISIÓN]** Con `missing='raise'`, el error salta cuando algún par queda sin variables comparables, no ante cualquier faltante (Gower por pares ya los maneja).
 
 Los nombres `*_normalized` → `ValueError` explicando que no cambian el resultado (D6). Si todos los pesos son 0 → `ValueError`. Una variable constante tiene peso 0 con `inverse_similarity_entropy` (documentado como intencional).
 
@@ -448,7 +452,7 @@ Sea S = `similarity(node_table(G)[attributes], ...)`.
 
 ### 7.6 `en.node_table`
 
-`node_table(G, attributes=None) -> pd.DataFrame`: índice = `list(G.nodes)`, columnas = unión de las claves de los atributos (o las pedidas), NaN donde falte. Nunca muta G.
+`node_table(G, attributes=None) -> pd.DataFrame`: índice = `list(G.nodes)`, columnas = unión de las claves de los atributos (o las pedidas), NaN donde falte. Nunca muta G. **[DECISIÓN]** Un atributo pedido que no tiene ningún nodo → `KeyError` con los disponibles (casi siempre es un error de tipeo).
 
 ### 7.7 `en.Multiplex`
 
@@ -706,7 +710,7 @@ Sobre DataFrames mixtos generados (n ∈ [2, 30], con NaN): las propiedades de �
 - **SBM con atributos** (3 bloques): `en.cluster(df)` con ARI ≥ 0.9 (semilla fija); variante dirigida con `knn`; `en.cluster(G)` sobre la estructura del SBM con ARI ≥ 0.9.
 - **Reproducibilidad:** misma semilla → `labels.equals`.
 - **sklearn:** `clone`, `get_params`/`set_params` ida y vuelta.
-- **Paridad con el prototipo:** sin faltantes y con `multilabel_metric='cosine'`, Gower con `uniform` y `feature_entropy` coincide con `sandbox/multiplex_network.py` (`np.allclose`, con las entropías convertidas a nats para comparar). `similarity_entropy` difiere por D7, y eso se documenta. D1–D11 tienen cada uno un test.
+- **Paridad con el prototipo:** sin faltantes y con `multilabel_metric='cosine'`, Gower con `uniform` y `feature_entropy` coincide con `sandbox/multiplex_network.py` (`np.allclose`, con las entropías convertidas a nats para comparar). `similarity_entropy` difiere por D7, y eso se documenta. D1–D11 tienen cada uno un test. **[DECISIÓN]** El prototipo falla con listas de más de una etiqueta o vacías (`isnull(lista)`, D3) y con pandas 3 (`applymap`, D13), así que la paridad usa listas de una sola etiqueta y esos fallos quedan como tests de regresión.
 - **Arquitectura:** en un proceso limpio, `import enredado` no carga matplotlib ni sklearn; `enredado.multiplex` no carga `enredado._similarity`; `enredado.information` no carga pandas ni networkx; `enredado.graph` es una función, no un módulo. **[DECISIÓN]** Importar un subpaquete ejecuta `enredado/__init__`, que carga toda la biblioteca, así que las reglas de `information` y `multiplex` se verifican sobre el grafo de imports transitivo (estático); sólo `import enredado` se verifica en un proceso limpio.
 - **Privacidad** (`tests/test_privacy.py`, regla 9 de `AGENTS.md`): recorre los archivos versionados (`git ls-files`; si no hay git, el árbol menos lo ignorado) y falla si encuentra:
   - rutas absolutas de usuario (`C:\Users\`, `/home/`, `/Users/`);

@@ -11,7 +11,7 @@
 | D | Documentación de definición | 🟢 casi completa |
 | F0 | Esqueleto del proyecto | ✅ |
 | F1 | Teoría de la información | ✅ |
-| F2 | Similitud + benchmark de ponderación | ⬜ |
+| F2 | Similitud + benchmark de ponderación | 🟡 falta el benchmark (tras F4) |
 | F3 | Grafos y comunidades | ⬜ |
 | F4 | `en.cluster` y resultado | ⬜ |
 | F5 | Multiplex y grafos atribuidos | ⬜ |
@@ -48,6 +48,11 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [ ] En caso de empate de umbrales, se elige el más bajo
 - [ ] `explain.normalized = I/H(C)`; multi-etiqueta → la etiqueta más informativa
 - [ ] Subpaquetes internos con `_`
+- [ ] `en.similarity` vive en `_api.py` (acepta grafos; `_similarity` no importa networkx)
+- [ ] Firma de `WeightingStrategy`: `fn(feature, similarity, comparable) -> float`
+- [ ] `res.weights` ordenado por peso descendente; `missing='raise'` salta sólo con pares sin variables comparables
+- [ ] `node_table` con un atributo inexistente → `KeyError`
+- [ ] Paridad con el prototipo con listas de una sola etiqueta (el prototipo falla con listas más largas o vacías)
 - [ ] Tests de arquitectura de `information` y `multiplex`: estáticos sobre el grafo de imports (SPEC §12.4)
 - [ ] `test_privacy.py` exceptúa a `AGENTS.md` y `SPEC.md` de los patrones de rutas y conexión (lista explícita)
 
@@ -96,21 +101,21 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 ## Fase F2 — Similitud (SPEC §7.3, §7.14, §12.6)
 
-- [ ] `datasets/_generate.py`: `make_libraries` (esquema de la SPEC §7.14, grupos plantados, `[]` frente a NaN) y generadores de los grafos (SBM dirigido y multigrafo)
-- [ ] `scripts/generate_datasets.py` y los CSV versionados en `datasets/data/`
-- [ ] `load_libraries` (`return_truth`), `load_library_loans`, `load_library_agreements` con `importlib.resources`
-- [ ] Tests de `datasets` (esquema, `[]` frente a NaN, tipos de grafo, CSV dentro de la wheel)
+- [x] `datasets/_generate.py`: `make_libraries` (esquema de la SPEC §7.14, grupos plantados, `[]` frente a NaN) y generadores de los grafos (SBM dirigido y multigrafo)
+- [x] `scripts/generate_datasets.py` y los CSV versionados en `datasets/data/`
+- [x] `load_libraries` (`return_truth`), `load_library_loans`, `load_library_agreements` con `importlib.resources`
+- [x] Tests de `datasets` (esquema, `[]` frente a NaN, tipos de grafo, CSV dentro de la wheel)
 
-- [ ] `types.py`: `FeatureType` e inferencia (incluido `FeatureTypeError`)
-- [ ] `kernels.py`: numérico (recorte, rango 0), categórico, multi-etiqueta Jaccard (default, R3) y coseno
-- [ ] `weighting.py`: `uniform`, `feature_entropy`, `similarity_entropy` (experimental), `inverse_similarity_entropy`, callable; errores de `*_normalized` (D6)
-- [ ] `gower.py`: acumulación O(n²) en dos pasadas (D8), δᵢⱼₖ por pares (D2), NaN + `MissingDataWarning`
-- [ ] `conversion.py`: `to_similarity` (`linear`, `inverse`, `gaussian` con `sigma='median'`, callable) (U7)
-- [ ] `en.similarity(df | G, attributes=, metric=)` → DataFrame etiquetado con `attrs["enredado"]` (U9)
-- [ ] Tests de propiedades (hypothesis) de la SPEC §7.3
-- [ ] Tests de regresión D1, D2, D3, D5, D6, D7, D13
-- [ ] Paridad con el prototipo (`multilabel_metric="cosine"`, sin NaN) (SPEC §12.4)
-- [ ] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6)
+- [x] `types.py`: `FeatureType` e inferencia (incluido `FeatureTypeError`)
+- [x] `kernels.py`: numérico (recorte, rango 0), categórico, multi-etiqueta Jaccard (default, R3) y coseno
+- [x] `weighting.py`: `uniform`, `feature_entropy`, `similarity_entropy` (experimental), `inverse_similarity_entropy`, callable; errores de `*_normalized` (D6)
+- [x] `gower.py`: acumulación O(n²) en dos pasadas (D8), δᵢⱼₖ por pares (D2), NaN + `MissingDataWarning`
+- [x] `conversion.py`: `to_similarity` (`linear`, `inverse`, `gaussian` con `sigma='median'`, callable) (U7)
+- [x] `en.similarity(df | G, attributes=, metric=)` → DataFrame etiquetado con `attrs["enredado"]` (U9)
+- [x] Tests de propiedades (hypothesis) de la SPEC §7.3
+- [x] Tests de regresión D1, D2, D3, D5, D6, D7, D13
+- [x] Paridad con el prototipo (`multilabel_metric="cosine"`, sin NaN) (SPEC §12.4)
+- [ ] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecuta después de F4, porque mide el ARI de `en.cluster`
   - [ ] Generador sintético: clusters plantados, variables informativas y de ruido de cada tipo, NaN
   - [ ] Estimador homogéneo de Dash & Liu como alternativa (N1)
   - [ ] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo)
@@ -121,7 +126,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 - [ ] `_graphs/utils.py`: detección de tipo, colapso de multigrafos, simetrización (suma)
 - [ ] `en.graph(similarity= | distance=, threshold= | knn=, mutual=, symmetrize=)`: todos los nodos (D4), NaN sin arista, `weight` + `distance`
-- [ ] `en.node_table(G, attributes=)`
+- [x] `en.node_table(G, attributes=)`
 - [ ] `_community/backends.py`: `leiden` (con `metric="modularity"`, R2), `louvain`, `greedy_modularity`, `label_propagation`
 - [ ] Política `directed='native' | 'symmetrize' | 'error'` con errores accionables (U4)
 - [ ] `_community/partition.py`: etiquetas canónicas (U18)

@@ -1,0 +1,49 @@
+id,municipio,usuarios_mes,tipo,servicios,true_cluster
+B01,Copacabana,146,escolar,internet;prestamo,0
+B02,Itagüí,1117,escolar,archivo;wifi,2
+B03,Copacabana,1511,universitaria,internet;prestamo;talleres,3
+B04,Itagüí,1452,universitaria,internet;prestamo,3
+B05,Itagüí,567,publica,talleres;sala_infantil,1
+B06,Bello,,escolar,talleres,1
+B07,Copacabana,1090,escolar,archivo;wifi,2
+B08,Sabaneta,154,publica,internet;prestamo;talleres,0
+B09,Girardota,73,publica,internet;prestamo,0
+B10,,653,comunitaria,talleres;sala_infantil,1
+B11,Envigado,1387,universitaria,internet;prestamo,3
+B12,Copacabana,926,escolar,archivo;wifi,2
+B13,Bello,619,comunitaria,talleres;sala_infantil,1
+B14,Medellín,1520,publica,internet;prestamo,3
+B15,La Estrella,1130,escolar,archivo;wifi,2
+B16,Itagüí,561,comunitaria,talleres;sala_infantil,1
+B17,Envigado,1518,universitaria,internet;prestamo,3
+B18,La Estrella,310,escolar,internet;prestamo,0
+B19,Girardota,162,escolar,internet;prestamo;archivo,0
+B20,Bello,,universitaria,prestamo;talleres;sala_infantil;wifi,1
+B21,Envigado,1473,universitaria,internet;prestamo,3
+B22,Bello,1541,universitaria,internet;prestamo,3
+B23,Caldas,627,comunitaria,,1
+B24,Girardota,168,publica,internet;prestamo,0
+B25,Bello,1435,universitaria,internet;prestamo,3
+B26,Envigado,1010,escolar,,2
+B27,Rionegro,1528,universitaria,[],3
+B28,Sabaneta,1130,escolar,archivo;wifi,2
+B29,Girardota,1031,publica,internet;archivo;wifi,2
+B30,Rionegro,219,publica,internet;prestamo;wifi,0
+B31,Itagüí,1419,universitaria,internet;prestamo,3
+B32,Copacabana,133,publica,internet;prestamo,0
+B33,Caldas,1531,comunitaria,[],3
+B34,La Estrella,613,comunitaria,talleres;sala_infantil,1
+B35,La Estrella,286,publica,internet,0
+B36,Envigado,132,publica,internet;prestamo;sala_infantil,0
+B37,Sabaneta,134,publica,internet;prestamo,0
+B38,La Estrella,887,escolar,internet;archivo;wifi,2
+B39,Sabaneta,571,comunitaria,talleres;sala_infantil,1
+B40,Envigado,566,comunitaria,talleres;sala_infantil,1
+B41,Sabaneta,1552,universitaria,internet;prestamo,3
+B42,Itagüí,1030,escolar,archivo;wifi,2
+B43,Bello,1050,escolar,archivo;wifi,2
+B44,,722,comunitaria,talleres;sala_infantil,1
+B45,Sabaneta,1048,escolar,archivo;wifi,2
+B46,La Estrella,959,,internet;archivo;wifi,2
+B47,Caldas,157,publica,internet;prestamo,0
+B48,Caldas,547,,talleres;sala_infantil,1

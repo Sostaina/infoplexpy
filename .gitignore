@@ -34,3 +34,5 @@ site/
 
 # Documentos generados con md-to-docs (se regeneran desde el .md)
 docs/*.docx
+docs/articulo.pdf
+.~lock.*

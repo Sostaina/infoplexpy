@@ -9,7 +9,7 @@
 | Fase | Qué entrega | Estado |
 |---|---|---|
 | D | Documentación de definición | 🟢 casi completa |
-| F0 | Esqueleto del proyecto | ⬜ |
+| F0 | Esqueleto del proyecto | ✅ |
 | F1 | Teoría de la información | ⬜ |
 | F2 | Similitud + benchmark de ponderación | ⬜ |
 | F3 | Grafos y comunidades | ⬜ |
@@ -71,18 +71,18 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 ## Fase F0 — Esqueleto (SPEC §13)
 
-- [ ] `uv init --lib`, layout `src/enredado/`, `.python-version` (3.12)
-- [ ] `pyproject.toml` según la SPEC §13.2 (BSD-3, `networkx>=3.7`, grupos dev, ruff, mypy, pytest)
-- [ ] `LICENSE` BSD-3-Clause, "Copyright (c) 2026, The enredado developers"
-- [ ] `exceptions.py` con la jerarquía de la SPEC §10
-- [ ] `_validation.py` (utilidades compartidas)
-- [ ] `tests/test_architecture.py` con las reglas de dependencia de la SPEC §5.2
+- [x] `uv init --lib`, layout `src/enredado/`, `.python-version` (3.12)
+- [x] `pyproject.toml` según la SPEC §13.2 (BSD-3, `networkx>=3.7`, grupos dev, ruff, mypy, pytest)
+- [x] `LICENSE` BSD-3-Clause, "Copyright (c) 2026, The enredado developers"
+- [x] `exceptions.py` con la jerarquía de la SPEC §10
+- [x] `_validation.py` (utilidades compartidas)
+- [x] `tests/test_architecture.py` con las reglas de dependencia de la SPEC §5.2
 - [x] `.gitattributes` (LF) y `.gitignore` (`__pycache__`, `.venv`, `.env`, `data/`, salidas locales)
-- [ ] `.pre-commit-config.yaml` (ruff, ruff-format, mypy, gitleaks)
-- [ ] `tests/test_privacy.py` según la SPEC §12.4 (AGENTS regla 9)
-- [ ] CI de GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + job `lowest-direct`
-- [ ] `CHANGELOG.md` inicial
-- [ ] `sandbox/` excluido del build
+- [x] `.pre-commit-config.yaml` (ruff, ruff-format, mypy, gitleaks)
+- [x] `tests/test_privacy.py` según la SPEC §12.4 (AGENTS regla 9)
+- [x] CI de GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + job `lowest-direct` + gitleaks + build (escrita; corre cuando exista el remoto)
+- [x] `CHANGELOG.md` inicial
+- [x] `sandbox/` excluido del build
 
 ## Fase F1 — Teoría de la información (SPEC §7.9)
 

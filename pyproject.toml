@@ -1,0 +1,82 @@
+[project]
+name = "enredado"
+version = "0.1.0.dev0"
+description = "Machine learning on graphs with information theory"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "The enredado developers" }]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "networkx>=3.7",
+]
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.8"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "hypothesis>=6.100",
+    "scikit-learn>=1.4",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "pandas-stubs",
+    "pre-commit>=3.7",
+    "matplotlib>=3.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-exclude = ["sandbox"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=enredado --cov-report=term-missing -m 'not slow'"
+markers = ["slow: benchmarks y casos grandes"]
+
+[tool.coverage.run]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["sandbox", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "NPY", "PD", "SIM", "RUF", "D"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "N802", "N806", "PD901"]
+"benchmarks/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.mypy]
+strict = true
+packages = ["enredado"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["networkx", "networkx.*", "matplotlib", "matplotlib.*", "mpl_toolkits.*"]
+ignore_missing_imports = true

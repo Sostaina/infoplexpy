@@ -7,7 +7,7 @@ Instrucciones para cualquier agente (humano o IA) que trabaje en este repositori
 Biblioteca de Python de **machine learning sobre grafos con teoría de la información**, construida sobre networkx y pandas. Primer algoritmo: clustering por similitud de Gower ponderada por entropía.
 
 - **Nombre:** `enredado` es el nombre de trabajo (alias `en`). El definitivo sigue abierto (Q1) y se decide antes de publicar.
-- **Estado:** fase de definición terminada; sigue F0 (esqueleto). `sandbox/` contiene el prototipo original.
+- **Estado:** en implementación (ver el avance en `docs/ROADMAP.md`). `sandbox/` contiene el prototipo original.
 - **Gestor:** `uv`. **Python:** ≥ 3.12. **Licencia:** BSD-3-Clause, titular "The enredado developers".
 - **Git:** se trabaja en la rama `dev`. Todavía no hay remoto (la cuenta de GitHub está pendiente).
 

@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=1.26",
-    "pandas>=2.1",
+    "pandas>=2.2",
     "networkx>=3.7",
 ]
 

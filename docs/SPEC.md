@@ -801,7 +801,7 @@ authors = [{ name = "The InfoplexPy developers" }]   # sin correos personales (A
 requires-python = ">=3.12"                 # lo impone networkx 3.7 (R7)
 dependencies = [
     "numpy>=1.26",
-    "pandas>=2.1",
+    "pandas>=2.2",                         # [DECISIÓN] primera con wheels para Python 3.12 (2.1.0 no compila)
     "networkx>=3.7",                       # Leiden dirigido (R2, R7)
 ]
 

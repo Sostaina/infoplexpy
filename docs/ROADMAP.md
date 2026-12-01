@@ -183,7 +183,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 Arranca cuando exista el remoto de GitHub. Las decisiones que la bloquean están arriba, en "Antes de publicar".
 
 - [x] Remoto de GitHub (`Sostaina/infoplexpy`) y correo de los commits (decisión del PO: sin cambios)
-- [ ] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct`
+- [ ] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct`. Primera corrida: la matriz pasa; se corrigieron `lowest-direct` (**[DECISIÓN]** piso `pandas>=2.2`, porque 2.1.0 no tiene wheels para 3.12) y el job de privacidad (gitleaks como CLI, porque la action exige licencia en organizaciones)
 - [ ] Hosting de la documentación (`mkdocs.yml` listo)
 - [ ] Q12: rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB), hoy limitación conocida. Ver `benchmarks/performance/REPORT.md`
 - [x] Q1: nombre definitivo aplicado en el código y los documentos

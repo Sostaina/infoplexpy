@@ -1,0 +1,180 @@
+# ROADMAP — `enredado` (nombre de trabajo)
+
+> Dónde estamos y qué falta. Cada tarea es una casilla: `- [ ]` pendiente, `- [x]` hecha.
+> Las tareas apuntan a su contrato en [`SPEC.md`](SPEC.md) (§) y a sus decisiones (U*, R*, D*).
+> **Regla:** al terminar una tarea se marca aquí **en el mismo cambio** que la implementa (ver [`AGENTS.md`](../AGENTS.md)).
+
+**Estado actual:** Fase D cerrada salvo la verificación de citas. F0 está desbloqueada: se puede trabajar en autonomía (AGENTS.md, "Sesión de trabajo autónomo").
+
+| Fase | Qué entrega | Estado |
+|---|---|---|
+| D | Documentación de definición | 🟢 casi completa |
+| F0 | Esqueleto del proyecto | ⬜ |
+| F1 | Teoría de la información | ⬜ |
+| F2 | Similitud + benchmark de ponderación | ⬜ |
+| F3 | Grafos y comunidades | ⬜ |
+| F4 | `en.cluster` y resultado | ⬜ |
+| F5 | Multiplex y grafos atribuidos | ⬜ |
+| F6 | sklearn, viz, docs y release 0.1.0 | ⬜ |
+
+F2 y F3 pueden avanzar en paralelo después de F1 y F0.
+
+---
+
+## Decisiones pendientes
+
+### Resueltas por el PO (2026-11-30)
+- [x] Nombre de trabajo: `enredado` (antes `enred`), alias `en`
+- [x] Repositorio: `git init` local, se trabaja en la rama `dev`
+- [x] Licencia BSD-3-Clause, titular "The enredado developers"
+- [x] Q4: inglés en el código; documentos de diseño en español; documentación de usuario en español e inglés, donde manda el español
+- [x] Sacar `sandbox/jackard_analysis.py`, que exponía el esquema de una base de datos real (AGENTS regla 9)
+
+### Antes de publicar (no bloquean F0–F5)
+- [ ] Q1: nombre definitivo (candidatos: `enredado`, `madeja`, `renyi`, `entropx`; verificar PyPI, GitHub y pronunciación en inglés)
+- [ ] Cuenta u organización de GitHub y remoto (necesaria para correr la CI)
+- [ ] Correo de los commits: hoy sale de la configuración global de git; decidir si se usa un correo `noreply` de GitHub antes del primer push (AGENTS regla 9)
+
+### Se cierran con el benchmark de F2 (decide el PO sobre el `REPORT.md`)
+- [ ] Q2: default de `weighting` y su estimador de entropía (N1)
+- [ ] Q10: eliminar o mantener como experimental `similarity_entropy`
+- [ ] Q11: estimar la entropía sobre una submuestra de pares
+- [ ] El PO corre sus experimentos con datos reales **fuera del repositorio** y aporta sólo resultados agregados, si existen (AGENTS regla 9)
+
+### Para revisar por el PO (no bloquean; marcadas `[DECISIÓN]` en la SPEC)
+- [ ] Un par sin variables comparables → NaN + advertencia
+- [ ] Sin `impute` ni `neutral`
+- [ ] `threshold='auto'` sólo en `en.cluster`
+- [ ] En caso de empate de umbrales, se elige el más bajo
+- [ ] `explain.normalized = I/H(C)`; multi-etiqueta → la etiqueta más informativa
+- [ ] Subpaquetes internos con `_`
+- [ ] `test_privacy.py` exceptúa a `AGENTS.md` y `SPEC.md` de los patrones de rutas y conexión (lista explícita)
+
+---
+
+## Fase D — Definición
+
+- [x] SPEC v1 a partir del prototipo (`docs/SPEC.md`)
+- [x] Simulación de uso paso a paso → `docs/USAGE.md` (U1–U19)
+- [x] Investigación de papers y librerías → `docs/RESEARCH.md`
+- [x] Decisiones de la investigación R1–R9 en la SPEC §3.1
+- [x] Verificación en local del soporte dirigido en networkx (3.2.1, 3.5–3.7)
+- [x] Usuarios, metas medibles, riesgos y supuestos en SPEC §1–2 (se descartó un PRD separado: duplicaba la SPEC)
+- [x] ROADMAP (este documento)
+- [x] `AGENTS.md` con las reglas de documentación
+- [x] Reabrir el nombre como pregunta abierta en la SPEC §15 y en la §7.12
+- [x] Registro de decisiones: vive en SPEC §3, §3.1, §4 y §15 (se descartó un `docs/decisions.md` aparte porque duplicaba la SPEC)
+- [x] Glosario español → inglés en `AGENTS.md`
+- [x] Datos de ejemplo sintéticos `en.datasets` (U20): USAGE Paso 0 y SPEC §7.14
+- [x] Regla de privacidad (regla 9) y reglas de sesión autónoma en `AGENTS.md`
+- [ ] Verificar las citas pendientes (RESEARCH §6): fórmula de Dash & Liu, DOI de Khan et al. y de SA-Cluster, citas [C]
+
+## Fase F0 — Esqueleto (SPEC §13)
+
+- [ ] `uv init --lib`, layout `src/enredado/`, `.python-version` (3.12)
+- [ ] `pyproject.toml` según la SPEC §13.2 (BSD-3, `networkx>=3.7`, grupos dev, ruff, mypy, pytest)
+- [ ] `LICENSE` BSD-3-Clause, "Copyright (c) 2026, The enredado developers"
+- [ ] `exceptions.py` con la jerarquía de la SPEC §10
+- [ ] `_validation.py` (utilidades compartidas)
+- [ ] `tests/test_architecture.py` con las reglas de dependencia de la SPEC §5.2
+- [x] `.gitattributes` (LF) y `.gitignore` (`__pycache__`, `.venv`, `.env`, `data/`, salidas locales)
+- [ ] `.pre-commit-config.yaml` (ruff, ruff-format, mypy, gitleaks)
+- [ ] `tests/test_privacy.py` según la SPEC §12.4 (AGENTS regla 9)
+- [ ] CI de GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + job `lowest-direct`
+- [ ] `CHANGELOG.md` inicial
+- [ ] `sandbox/` excluido del build
+
+## Fase F1 — Teoría de la información (SPEC §7.9)
+
+- [ ] `discrete_entropy` (bits, Miller–Madow convertida a la base)
+- [ ] `histogram_entropy` (FD, fallback √n, NaN, vacío)
+- [ ] `mutual_information` (bits)
+- [ ] `adjusted_mutual_information` (AMI con `math.lgamma`, R6)
+- [ ] Tests: valores conocidos, paridad con sklearn (MI / ln 2, AMI)
+- [ ] `enredado.information` no importa pandas ni networkx (test de arquitectura)
+
+## Fase F2 — Similitud (SPEC §7.3, §7.14, §12.6)
+
+- [ ] `datasets/_generate.py`: `make_libraries` (esquema de la SPEC §7.14, grupos plantados, `[]` frente a NaN) y generadores de los grafos (SBM dirigido y multigrafo)
+- [ ] `scripts/generate_datasets.py` y los CSV versionados en `datasets/data/`
+- [ ] `load_libraries` (`return_truth`), `load_library_loans`, `load_library_agreements` con `importlib.resources`
+- [ ] Tests de `datasets` (esquema, `[]` frente a NaN, tipos de grafo, CSV dentro de la wheel)
+
+- [ ] `types.py`: `FeatureType` e inferencia (incluido `FeatureTypeError`)
+- [ ] `kernels.py`: numérico (recorte, rango 0), categórico, multi-etiqueta Jaccard (default, R3) y coseno
+- [ ] `weighting.py`: `uniform`, `feature_entropy`, `similarity_entropy` (experimental), `inverse_similarity_entropy`, callable; errores de `*_normalized` (D6)
+- [ ] `gower.py`: acumulación O(n²) en dos pasadas (D8), δᵢⱼₖ por pares (D2), NaN + `MissingDataWarning`
+- [ ] `conversion.py`: `to_similarity` (`linear`, `inverse`, `gaussian` con `sigma='median'`, callable) (U7)
+- [ ] `en.similarity(df | G, attributes=, metric=)` → DataFrame etiquetado con `attrs["enredado"]` (U9)
+- [ ] Tests de propiedades (hypothesis) de la SPEC §7.3
+- [ ] Tests de regresión D1, D2, D3, D5, D6, D7, D13
+- [ ] Paridad con el prototipo (`multilabel_metric="cosine"`, sin NaN) (SPEC §12.4)
+- [ ] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6)
+  - [ ] Generador sintético: clusters plantados, variables informativas y de ruido de cada tipo, NaN
+  - [ ] Estimador homogéneo de Dash & Liu como alternativa (N1)
+  - [ ] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo)
+  - [ ] Ejecutar, escribir `benchmarks/weighting/REPORT.md`, registrar la decisión como R10 en la SPEC §3.1 y **cerrar Q2, Q10 y Q11**
+  - [ ] Actualizar los defaults en la SPEC, USAGE y el código según el resultado
+
+## Fase F3 — Grafos y comunidades (SPEC §7.4, §7.6, §7.11, §9)
+
+- [ ] `_graphs/utils.py`: detección de tipo, colapso de multigrafos, simetrización (suma)
+- [ ] `en.graph(similarity= | distance=, threshold= | knn=, mutual=, symmetrize=)`: todos los nodos (D4), NaN sin arista, `weight` + `distance`
+- [ ] `en.node_table(G, attributes=)`
+- [ ] `_community/backends.py`: `leiden` (con `metric="modularity"`, R2), `louvain`, `greedy_modularity`, `label_propagation`
+- [ ] Política `directed='native' | 'symmetrize' | 'error'` con errores accionables (U4)
+- [ ] `_community/partition.py`: etiquetas canónicas (U18)
+- [ ] Test de la matriz de tipos de grafo × métodos × políticas (SPEC §12.2)
+- [ ] Test: Leiden devuelve comunidades conexas (SBM)
+
+## Fase F4 — `en.cluster` y resultado (SPEC §7.1, §7.2, §7.8, §7.10)
+
+- [ ] `_graphs/threshold.py`: candidatos por cuantiles, nulo por intercambio de aristas, ΔQ, desempate, `scan` (R1, D9)
+- [ ] `Clustering`: atributos, `n_clusters`, `annotate`, `repr` con aviso de `random_state` (U1, U5, U17)
+- [ ] `res.explain(data)`: `mutual_info_bits`, `normalized`, `adjusted`, `top_value_by_cluster` (U15, R6)
+- [ ] `en.cluster` con despacho por tipo de entrada (U3) y tabla parámetro → entradas válidas (U10)
+- [ ] Errores de ambigüedad: ndarray posicional (U6), DataFrame cuadrado (advertencia), `threshold` + `knn`
+- [ ] `distance` en las aristas sólo para similitudes construidas por enredado (U2)
+- [ ] `tests/usage/` pasos 0, 1, 2, 3, 4, 6 y 7
+- [ ] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido (`knn`)
+- [ ] Benchmark de rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB)
+
+## Fase F5 — Multiplex y grafos atribuidos (SPEC §7.5, §7.7)
+
+- [ ] `Multiplex` (MutableMapping, `add_layer`, copia de capas, política de nodos) (U13, D10, D11)
+- [ ] `aggregate(method, layer_weights, normalize='mean')` (R5)
+- [ ] `to_multigraph()`
+- [ ] `en.cluster(mx, aggregate=, layer_weights=, normalize=)` (U14)
+- [ ] `how='reweight' | 'combine' | 'replace'` y su error sin `how` (U12)
+- [ ] `tests/usage/` paso 5
+
+## Fase F6 — Release 0.1.0
+
+- [ ] `enredado.sklearn.EntropyGowerClustering` (`get_params`/`set_params`, `clone` en los tests) (U19)
+- [ ] `viz.plot_multiplex_3d` (extra `[viz]`)
+- [ ] `README.es.md` derivado de `USAGE.md` y `README.md` (inglés) como su traducción (Q4)
+- [ ] `docs/USAGE.en.md`: traducción de `USAGE.md` (Q4)
+- [ ] `docs/algorithm.en.md`: traducción de `docs/algorithm.md` (Q4)
+- [ ] `docs/algorithm.md`: descripción formal y antecedentes (R9)
+- [ ] Herramienta de documentación (mkdocs o sphinx) y hosting
+- [ ] Cobertura ≥ 90 %, mypy estricto, CI verde (SPEC §16)
+- [ ] `uv build` + instalación limpia
+- [ ] Publicar en PyPI
+
+---
+
+## Después de v0.1 (backlog)
+
+### v0.2
+- [ ] Backend `infomap` como extra GPL opcional
+- [ ] `res.profile(df)`, `en.compare(a, b)` (NMI, VI, ARI)
+- [ ] Variables ordinales (Podani 1999)
+- [ ] Similitudes asimétricas (inclusión de conjuntos) → grafos dirigidos
+- [ ] `similarity.transform(X, Y)`
+- [ ] Selección de umbral por validación cruzada con la map equation (Neuman et al. 2022)
+- [ ] `enredado.preprocessing` (imputación), si hace falta
+- [ ] Modularidad multislice y supra-adyacencia para `Multiplex`
+- [ ] Reducibilidad de capas por entropía de von Neumann (De Domenico et al. 2015)
+
+### v0.3
+- [ ] Escala: kNN aproximado (`pynndescent`) y similitud dispersa para n > 20 000

@@ -1,0 +1,35 @@
+@startuml
+title Factory Pattern for LayerFactory
+
+interface SimilarityStrategy {
+  +calculate(df: DataFrame, feature_ranges: dict, weights: dict, nan_strategy: str, weighting_strategy: str): ndarray
+}
+
+class GowerSimilarity << (S,#ADD1B2)ConcreteStrategy >> {
+  +calculate(df: DataFrame, feature_ranges: dict, weights: dict, nan_strategy: str, weighting_strategy: str): ndarray
+  +compute_entropy(data: array, method: str): float
+  +compute_column_entropies(df: DataFrame): dict
+  +initialize_weights(df: DataFrame, weights: dict, weighting_strategy: str, all_sim: ndarray): array
+}
+
+class LayerFactory << (C, #28BB8A)Creator >> {
+  - similarity_strategy: SimilarityStrategy
+  + calculate_similarities(data: DataFrame, **kwargs): ndarray
+  + create_network(similarity_matrix: ndarray, threshold: float, node_labels: list): nx.Graph
+  + optimize_threshold(similarity_matrix: ndarray, node_labels: list, threshold_range: np.arange): tuple
+  + create_layer(master_table: DataFrame, nodes_name: list, threshold: float, optimize_threshold: bool, **kwargs): nx.Graph
+}
+
+class MultiplexNetwork << (C, #6CC417)Client >> {
+  - master_table: DataFrame
+  - nodes_name: list
+  - layers: dict
+  + add_layer(layer_name: str, similarity_strategy: SimilarityStrategy, **kwargs)
+  + get_layer(attribute_column: str): nx.Graph
+  + get_multiplex_layers(): dict
+}
+
+LayerFactory  --> SimilarityStrategy : uses
+GowerSimilarity -up-|> SimilarityStrategy : implements
+LayerFactory --> MultiplexNetwork : provides network layer
+MultiplexNetwork --> LayerFactory : creates through

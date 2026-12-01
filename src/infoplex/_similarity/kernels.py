@@ -13,8 +13,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from enredado._similarity.types import FeatureType, is_missing, is_multilabel
-from enredado.exceptions import FeatureTypeError
+from infoplex._similarity.types import FeatureType, is_missing, is_multilabel
+from infoplex.exceptions import FeatureTypeError
 
 __all__ = [
     "Encoded",

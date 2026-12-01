@@ -14,7 +14,7 @@ from typing import Any
 import networkx as nx
 import numpy as np
 
-from enredado.multiplex import Multiplex
+from infoplex.multiplex import Multiplex
 
 __all__ = ["plot_multiplex_3d"]
 
@@ -27,7 +27,7 @@ def _matplotlib() -> tuple[Any, Any]:
         from mpl_toolkits.mplot3d.art3d import Line3DCollection
     except ImportError as err:
         raise ImportError(
-            'plot_multiplex_3d needs matplotlib. Install the extra: uv add "enredado[viz]"'
+            'plot_multiplex_3d needs matplotlib. Install the extra: uv add "infoplexpy[viz]"'
         ) from err
     return plt, Line3DCollection
 
@@ -69,7 +69,7 @@ def plot_multiplex_3d(
     """
     plt, Line3DCollection = _matplotlib()
     if not isinstance(mx, Multiplex):
-        raise TypeError(f"expected an en.Multiplex; got {type(mx).__name__}.")
+        raise TypeError(f"expected an ipx.Multiplex; got {type(mx).__name__}.")
     if len(mx) == 0:
         raise ValueError("the multiplex has no layers to draw.")
     if ax is None:

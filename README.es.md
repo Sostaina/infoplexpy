@@ -1,8 +1,8 @@
-# enredado
+# InfoplexPy
 
 *Machine learning* sobre grafos con teoría de la información, construido sobre networkx y pandas.
 
-> **Estado:** en desarrollo (0.1.0.dev0). `enredado` es un nombre de trabajo. [English version](README.md).
+> **Estado:** en desarrollo (0.1.0.dev0). Se instala como `infoplexpy` y se importa como `infoplex`. [English version](README.md).
 
 Agrupa datos **mixtos** (números, categorías y listas de etiquetas, con faltantes), grafos de networkx (también dirigidos y multigrafos), matrices de similitud o de distancia y redes multiplex, siempre con la misma función. El resultado se explica en bits.
 
@@ -17,10 +17,10 @@ uv sync
 ## En una línea
 
 ```python
-import enredado as en
+import infoplex as ipx
 
-df = en.datasets.load_libraries()   # datos sintéticos: bibliotecas ficticias
-res = en.cluster(df, random_state=0)
+df = ipx.datasets.load_libraries()   # datos sintéticos: bibliotecas ficticias
+res = ipx.cluster(df, random_state=0)
 res
 ```
 ```
@@ -41,26 +41,26 @@ res.explain(df)      # información mutua y AMI entre cada variable y los cluste
 ## La misma función para cada entrada
 
 ```python
-en.cluster(df)                                           # tabla
-en.cluster(G)                                            # Graph / DiGraph / MultiGraph / MultiDiGraph
-en.cluster(similarity=S, nodes=...)                      # matriz de similitud
-en.cluster(distance=D, to_similarity="gaussian")         # matriz de distancias
-en.cluster(G, attributes=cols, how="reweight")           # grafo con atributos
-en.cluster(mx, aggregate="sum")                          # en.Multiplex
+ipx.cluster(df)                                           # tabla
+ipx.cluster(G)                                            # Graph / DiGraph / MultiGraph / MultiDiGraph
+ipx.cluster(similarity=S, nodes=...)                      # matriz de similitud
+ipx.cluster(distance=D, to_similarity="gaussian")         # matriz de distancias
+ipx.cluster(G, attributes=cols, how="reweight")           # grafo con atributos
+ipx.cluster(mx, aggregate="sum")                          # ipx.Multiplex
 ```
 
 Los pasos intermedios son objetos estándar:
 
 ```python
-S = en.similarity(df)                    # DataFrame n × n etiquetado
-G = en.graph(similarity=S, knn=5)        # nx.DiGraph
-res = en.cluster(G, method="louvain")
+S = ipx.similarity(df)                    # DataFrame n × n etiquetado
+G = ipx.graph(similarity=S, knn=5)        # nx.DiGraph
+res = ipx.cluster(G, method="louvain")
 ```
 
 Y es compatible con scikit-learn sin depender de él:
 
 ```python
-from enredado.sklearn import EntropyGowerClustering
+from infoplex.sklearn import EntropyGowerClustering
 labels = EntropyGowerClustering(knn=5, random_state=0).fit_predict(df)
 ```
 
@@ -77,4 +77,4 @@ labels = EntropyGowerClustering(knn=5, random_state=0).fit_predict(df)
 
 ## Licencia
 
-BSD-3-Clause. Copyright (c) 2026, The enredado developers.
+BSD-3-Clause. Copyright (c) 2026, The InfoplexPy developers.

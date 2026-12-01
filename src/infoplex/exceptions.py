@@ -1,4 +1,4 @@
-"""Exception and warning hierarchy of enredado (SPEC §10).
+"""Exception and warning hierarchy of InfoplexPy (SPEC §10).
 
 Every error raised at the public boundary says what happened, which value
 arrived and how to fix it.
@@ -19,7 +19,7 @@ __all__ = [
 
 
 class EnredError(Exception):
-    """Base class of every error raised by enredado."""
+    """Base class of every error raised by infoplex."""
 
 
 class ValidationError(EnredError, ValueError):

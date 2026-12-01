@@ -21,7 +21,7 @@ RULE_DOCUMENTS = {"AGENTS.md", "docs/SPEC.md", "tests/test_privacy.py"}
 
 EMAIL_ALLOWLIST: set[str] = set()
 
-DATA_DIR = "src/enredado/datasets/data/"
+DATA_DIR = "src/infoplex/datasets/data/"
 DATA_SUFFIXES = {".csv", ".xlsx", ".xls", ".parquet", ".json", ".tsv", ".feather"}
 NON_DATA_JSON = {".pre-commit-hooks.json"}
 

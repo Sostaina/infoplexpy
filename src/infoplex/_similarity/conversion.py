@@ -8,7 +8,7 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from enredado._validation import format_options
+from infoplex._validation import format_options
 
 __all__ = ["CONVERSIONS", "check_similarity_values", "describe_conversion", "to_similarity"]
 
@@ -24,7 +24,8 @@ def check_similarity_values(S: NDArray[np.float64], what: str = "similarity matr
     if finite.size and (finite.max() > 1 or finite.min() < 0):
         bound = f"max={finite.max():.4g}" if finite.max() > 1 else f"min={finite.min():.4g}"
         raise ValueError(
-            f"{what} has values outside [0, 1] ({bound}).\n  Did you mean en.cluster(distance=...)?"
+            f"{what} has values outside [0, 1] ({bound}).\n"
+            "  Did you mean ipx.cluster(distance=...)?"
         )
 
 

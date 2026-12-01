@@ -10,7 +10,7 @@
   - **categórica:** la informativa coincide con el cluster con probabilidad 0.7; la de ruido es uniforme sobre 3 o 10 niveles.
   - **multi-etiqueta:** la informativa tiene, por cluster, 3 etiquetas "firma" de 8 (p = 0.75 frente a 0.1); la de ruido usa p = 0.3 para cada etiqueta.
 - **Condiciones:** n ∈ {100, 300} × NaN ∈ {0 %, 10 %} × ruido categórico con {3, 10} niveles × 5 semillas = 40 conjuntos.
-- **Tubería idéntica para todas las estrategias:** `similarity_table(df, weighting=…)` → `en.cluster(similarity=S, random_state=0, …)` con dos construcciones de grafo:
+- **Tubería idéntica para todas las estrategias:** `similarity_table(df, weighting=…)` → `ipx.cluster(similarity=S, random_state=0, …)` con dos construcciones de grafo:
   - `knn=10`: los 40 conjuntos;
   - umbral automático con `candidates=8, null_samples=3`: sólo n = 100 (20 conjuntos), por el costo de Q12.
 - **Estrategias:**

@@ -1,12 +1,12 @@
-# SPEC — `enredado` v0.1
+# SPEC — `InfoplexPy` v0.1
 
 > Biblioteca de Python para *machine learning* sobre grafos con teoría de la información.
 > Primer algoritmo: **clustering por similitud de Gower ponderada por entropía** (*entropy-weighted Gower clustering*; clase `EntropyGowerClustering`, R9).
-> **Nombre de la biblioteca: pendiente (Q1).** `enredado` es el nombre de trabajo.
+> **Nombre:** InfoplexPy (Q1, cerrada): `pip install infoplexpy`, `import infoplex as ipx`.
 
 | Campo | Valor |
 |---|---|
-| Estado | v4: implementada (F0–F6); pendientes del PO: Q1, Q2/R10, Q12 |
+| Estado | v4: implementada (F0–F6); pendientes: Q2 (estimador, v0.2) y Q12 |
 | Fecha | 2026-11-30 |
 | Alcance | v0.1 (primera versión publicable) |
 | Fuente | `sandbox/multiplex_network.py`, `sandbox/draw_multiplex.py`, `sandbox/multiplex_network.puml` |
@@ -47,7 +47,7 @@ Quien tiene datos **mixtos** (números, categorías, listas de etiquetas) y quie
 
 ### Objetivos v0.1
 
-- **O1. Fácil de usar.** Una función principal, `en.cluster`, acepta tablas, grafos de networkx, matrices y multiplex. Una línea basta para el caso común.
+- **O1. Fácil de usar.** Una función principal, `ipx.cluster`, acepta tablas, grafos de networkx, matrices y multiplex. Una línea basta para el caso común.
 - **O2. networkx y pandas como moneda.** Todo lo que hay entre los pasos es un `pd.DataFrame` o un `nx.Graph`/`nx.DiGraph`. El único tipo nuevo para el usuario es el resultado `Clustering` (y `Multiplex`).
 - **O3. Separación interna.** Teoría de la información, similitud, construcción de grafos, comunidades y multiplex son módulos independientes. La multiplex **no depende** de Gower.
 - **O4. Los cuatro tipos de grafo de networkx** (`Graph`, `DiGraph`, `MultiGraph`, `MultiDiGraph`) con comportamiento explícito (§9).
@@ -60,13 +60,13 @@ Quien tiene datos **mixtos** (números, categorías, listas de etiquetas) y quie
 
 | Objetivo | Métrica | Meta v0.1 |
 |---|---|---|
-| O1 | Líneas para el caso común | 1 (`en.cluster(df)`) |
+| O1 | Líneas para el caso común | 1 (`ipx.cluster(df)`) |
 | O2 | Tipos nuevos que debe aprender el usuario | 2 (`Clustering`, `Multiplex`) |
 | O5 | Defectos D1–D11 con test de regresión | 100 % |
 | — | ARI en SBM con atributos (tabla, grafo y dirigido) | ≥ 0.9 |
 | — | Default de `weighting` elegido con el benchmark (§12.6) | Sin sesgo por tipo de variable |
 | O6 | Pesos, umbral (con su barrido) e información mutua expuestos en toda corrida | Sí |
-| — | n = 5 000, p = 20, `en.cluster(df)` (§11) | < 120 s y < 2 GB |
+| — | n = 5 000, p = 20, `ipx.cluster(df)` (§11) | < 120 s y < 2 GB |
 | O7 | Cobertura; ruff y mypy estricto; CI en Windows y Linux | ≥ 90 %; limpio; verde |
 
 ### Usuarios
@@ -101,7 +101,7 @@ Quien tiene datos **mixtos** (números, categorías, listas de etiquetas) y quie
 - Conexión a bases de datos (Neo4j, etc.).
 - Grafos dispersos para *n* muy grande (> ~20 000 nodos). Se prepara la interfaz, no la implementación (§11).
 - Algoritmos multiplex nativos (modularidad multicapa, supra-adyacencia). v0.1 agrega las capas y agrupa.
-- `res.profile`, `en.compare` (NMI, variación de información) y el backend Infomap (extra GPL opcional) → v0.2. Leiden **sí** entra en v0.1, vía networkx (BSD).
+- `res.profile`, `ipx.compare` (NMI, variación de información) y el backend Infomap (extra GPL opcional) → v0.2. Leiden **sí** entra en v0.1, vía networkx (BSD).
 - Wrapper de centralidades: networkx ya las tiene, y el grafo trae `distance` lista para usarlas.
 
 ## 3. Decisiones de API (simulación)
@@ -110,26 +110,26 @@ Tomadas paso a paso en la simulación (`USAGE.md`). Cada una tiene al menos un t
 
 | # | Paso | Decisión |
 |---|---|---|
-| U1 | 1 | `en.cluster` devuelve un objeto `Clustering` (`labels`, `communities`, `graph`, `modularity`, …). |
-| U2 | 1 | El grafo resultado lleva `community` en los nodos y `weight` en las aristas. Lleva también `distance = 1 − weight` cuando el peso es una similitud en [0, 1] construida por enredado. No copia columnas de la tabla. |
-| U3 | 2 | Una sola función `en.cluster` que despacha según el tipo de entrada. |
+| U1 | 1 | `ipx.cluster` devuelve un objeto `Clustering` (`labels`, `communities`, `graph`, `modularity`, …). |
+| U2 | 1 | El grafo resultado lleva `community` en los nodos y `weight` en las aristas. Lleva también `distance = 1 − weight` cuando el peso es una similitud en [0, 1] construida por infoplex. No copia columnas de la tabla. |
+| U3 | 2 | Una sola función `ipx.cluster` que despacha según el tipo de entrada. |
 | U4 | 2 | Con un `DiGraph` y un método sin soporte de dirigidos → `UnsupportedGraphError` con sugerencias. Nunca simetrizar en silencio. |
 | U5 | 2 | Nunca se muta la entrada. `res.graph` es una copia; `res.annotate(G)` escribe en el grafo del usuario cuando lo pide. |
 | U6 | 3 | Las matrices se declaran: `similarity=` / `distance=`. Un ndarray posicional es un `TypeError` con sugerencias. |
 | U7 | 3 | Distancia → similitud configurable con `to_similarity=`: `'linear'` (default, 1 − D/max D), `'inverse'`, `'gaussian'` (`sigma='median'`) o un callable. |
-| U8 | 4 | Pasos intermedios: `en.similarity(data, metric=...)` → `en.graph(...)` → `en.cluster(...)`. |
-| U9 | 4 | `en.similarity` devuelve un DataFrame cuadrado etiquetado; los metadatos van en `S.attrs["enredado"]`. |
-| U10 | 4 | Los parámetros del atajo `en.cluster` son planos. Un parámetro que no aplica a la entrada es un `TypeError`. |
+| U8 | 4 | Pasos intermedios: `ipx.similarity(data, metric=...)` → `ipx.graph(...)` → `ipx.cluster(...)`. |
+| U9 | 4 | `ipx.similarity` devuelve un DataFrame cuadrado etiquetado; los metadatos van en `S.attrs["infoplex"]`. |
+| U10 | 4 | Los parámetros del atajo `ipx.cluster` son planos. Un parámetro que no aplica a la entrada es un `TypeError`. |
 | U11 | 5 | `metric=` nombra la similitud y `method=` el detector de comunidades. |
-| U12 | 5 | `en.cluster(G, attributes=...)` exige `how='reweight' | 'combine' | 'replace'`. |
-| U13 | 5 | `en.Multiplex` funciona como diccionario (`mx[k] = G`, `del`, `in`, `iter`, `len`) y tiene `add_layer(...)` para pasar opciones. |
-| U14 | 5 | `en.cluster(mx)` agrega solo (`aggregate='sum'`, `layer_weights=`). |
+| U12 | 5 | `ipx.cluster(G, attributes=...)` exige `how='reweight' | 'combine' | 'replace'`. |
+| U13 | 5 | `ipx.Multiplex` funciona como diccionario (`mx[k] = G`, `del`, `in`, `iter`, `len`) y tiene `add_layer(...)` para pasar opciones. |
+| U14 | 5 | `ipx.cluster(mx)` agrega solo (`aggregate='sum'`, `layer_weights=`). |
 | U15 | 6 | En v0.1 entran `res.weights` y `res.explain(data)`; `profile` y `compare` van a v0.2. |
 | U16 | 6 | Entropía e información siempre en **bits** (log₂). |
 | U17 | 7 | `random_state=None` por defecto, señalado en el `repr` como *not reproducible*. |
 | U18 | 7 | Etiquetas canónicas: la comunidad 0 es la más grande. |
-| U19 | 7 | `enredado.sklearn.EntropyGowerClustering` en v0.1, sin dependencia dura de sklearn. |
-| U20 | 0 | `en.datasets` con datos **sintéticos**: `load_libraries`, `load_library_loans`, `load_library_agreements` (fijos, incluidos en el paquete) y `make_libraries` (generador). Todos los ejemplos de `USAGE.md` se pueden ejecutar. |
+| U19 | 7 | `infoplex.sklearn.EntropyGowerClustering` en v0.1, sin dependencia dura de sklearn. |
+| U20 | 0 | `ipx.datasets` con datos **sintéticos**: `load_libraries`, `load_library_loans`, `load_library_agreements` (fijos, incluidos en el paquete) y `make_libraries` (generador). Todos los ejemplos de `USAGE.md` se pueden ejecutar. |
 
 ### 3.1 Decisiones de la investigación
 
@@ -172,10 +172,10 @@ Cada fila tiene un test asociado (§12) que reproduce el caso.
 
 ### 5.1 Paquetes
 
-La API pública son **funciones** en el espacio de nombres raíz (`en.cluster`, `en.similarity`, `en.graph`). Por eso los subpaquetes internos llevan `_`: un subpaquete `enredado/graph/`, al importarse, reemplazaría el atributo `enredado.graph` (la función) por el módulo. **[DECISIÓN]**
+La API pública son **funciones** en el espacio de nombres raíz (`ipx.cluster`, `ipx.similarity`, `ipx.graph`). Por eso los subpaquetes internos llevan `_`: un subpaquete `infoplex/graph/`, al importarse, reemplazaría el atributo `infoplex.graph` (la función) por el módulo. **[DECISIÓN]**
 
 ```
-src/enredado/
+src/infoplex/
 ├── __init__.py              # API pública (§6) + __version__
 ├── py.typed
 ├── exceptions.py            # jerarquía de errores (§10)
@@ -240,33 +240,33 @@ graph TD
 - **[DECISIÓN]** `_graphs.construction` importa `_similarity.conversion` (distancia → similitud, sin networkx) y nada más de `_similarity`. `_graphs.utils`, que es lo que usa `multiplex`, no importa `_similarity`.
 - `sklearn.py` no importa `sklearn`.
 - `datasets` sólo importa numpy, pandas y networkx; **ningún** módulo de la biblioteca importa `datasets` (es sólo para usuarios, tests y benchmarks).
-- `import enredado` no carga matplotlib.
+- `import infoplex` no carga matplotlib.
 - Se verifica con `tests/test_architecture.py` (§12.4).
 
 ## 6. API pública
 
 ```python
-# enredado/__init__.py
-from enredado._api import cluster
-from enredado._api import similarity            # [DECISIÓN] ver abajo
-from enredado._graphs.construction import graph
-from enredado._graphs.attributes import node_table
-from enredado._result import Clustering
-from enredado.multiplex import Multiplex
-from enredado import datasets, exceptions, information
+# InfoplexPy/__init__.py
+from infoplex._api import cluster
+from infoplex._api import similarity            # [DECISIÓN] ver abajo
+from infoplex._graphs.construction import graph
+from infoplex._graphs.attributes import node_table
+from infoplex._result import Clustering
+from infoplex.multiplex import Multiplex
+from infoplex import datasets, exceptions, information
 __all__ = ["cluster", "similarity", "graph", "node_table",
            "Clustering", "Multiplex", "datasets", "exceptions", "information"]
 ```
 
-Convención de import en la documentación: `import enredado as en`.
+Convención de import en la documentación: `import infoplex as ipx`.
 
-**[DECISIÓN]** `en.similarity` vive en `_api.py`, no en `_similarity/api.py`: acepta grafos y para eso llama a `node_table`, pero `_similarity` no puede importar networkx ni `_graphs` (§5.2). `_similarity/api.py` expone `similarity_table`, que sólo recibe DataFrames.
+**[DECISIÓN]** `ipx.similarity` vive en `_api.py`, no en `_similarity/api.py`: acepta grafos y para eso llama a `node_table`, pero `_similarity` no puede importar networkx ni `_graphs` (§5.2). `_similarity/api.py` expone `similarity_table`, que sólo recibe DataFrames.
 
-Lo que empieza con `_` es privado. SemVer; antes de 1.0, los cambios incompatibles suben el minor y quedan en `CHANGELOG.md`. Ninguna función pública imprime (usan el logger `"enredado"`) ni muta sus argumentos.
+Lo que empieza con `_` es privado. SemVer; antes de 1.0, los cambios incompatibles suben el minor y quedan en `CHANGELOG.md`. Ninguna función pública imprime (usan el logger `"infoplex"`) ni muta sus argumentos.
 
 ## 7. Especificación de funciones
 
-### 7.1 `en.cluster`
+### 7.1 `ipx.cluster`
 
 ```python
 def cluster(
@@ -348,12 +348,12 @@ class Clustering:
 
 - **Etiquetas canónicas:** se ordenan las comunidades por tamaño descendente y, en caso de empate, por la posición de su primer nodo en el orden de nodos. Se usan posiciones, no los nodos en sí, para no comparar tipos heterogéneos.
 - **`graph`:** es el grafo sobre el que corrió el detector. Si hubo colapso de multigrafo o simetrización, es el grafo ya transformado, y el `repr` lo dice. Conserva los atributos de nodo y arista de la entrada y agrega `community`.
-- **`distance`** se agrega a las aristas sólo cuando `weight` es una similitud en [0, 1] construida por enredado (entradas tabla, `similarity=`, `distance=`, `how='replace'`). Con un grafo del usuario o `how='reweight'`/`'combine'` no se agrega, porque 1 − w no tiene sentido para pesos arbitrarios. (U2)
+- **`distance`** se agrega a las aristas sólo cuando `weight` es una similitud en [0, 1] construida por InfoplexPy (entradas tabla, `similarity=`, `distance=`, `how='replace'`). Con un grafo del usuario o `how='reweight'`/`'combine'` no se agrega, porque 1 − w no tiene sentido para pesos arbitrarios. (U2)
 - **`annotate(G)`:** escribe `attr` en los nodos de G que estén en `labels`. Es la única operación que muta, y lo hace porque se pide explícitamente. Los nodos de G que no estén en el resultado → `KeyError`.
 - **`weights`:** DataFrame con índice = variables y columnas `weight` (suma 1), `entropy_bits` (NaN con `uniform`) y `type`.
 - **`repr`:** sigue el formato de `USAGE.md`, con las líneas `input`, `similarity`, `graph` y `community` sólo cuando aplican. Si `random_state is None`, añade `(not reproducible)` (U17). **[DECISIÓN]** Las líneas se guardan en el campo `summary` y la clave se alinea siempre a 10 caracteres (el ancho de `similarity`), como en USAGE.
 
-### 7.3 `en.similarity`
+### 7.3 `ipx.similarity`
 
 ```python
 def similarity(data: pd.DataFrame | nx.Graph, /, *, attributes: Sequence[str] | None = None,
@@ -363,8 +363,8 @@ def similarity(data: pd.DataFrame | nx.Graph, /, *, attributes: Sequence[str] | 
 ```
 
 - Con un grafo, los datos salen de `node_table(G)`. `attributes=None` → todas las columnas (tabla) o todos los atributos (grafo).
-- Devuelve un DataFrame (n × n) con `index` = `columns` = nodos y `S.attrs["enredado"] = {"metric", "weights": DataFrame, "feature_types": dict}`. Las operaciones de pandas pueden descartar `attrs`; nada en enredado depende de ellos, son informativos.
-- **Default de `weighting`: el mismo en `en.similarity`, `en.cluster` y el wrapper sklearn**, para que el atajo y los pasos explícitos den el mismo resultado. Es `inverse_similarity_entropy`, provisional hasta el benchmark de F2 (R8, [ABIERTA Q2]).
+- Devuelve un DataFrame (n × n) con `index` = `columns` = nodos y `S.attrs["infoplex"] = {"metric", "weights": DataFrame, "feature_types": dict}`. Las operaciones de pandas pueden descartar `attrs`; nada en InfoplexPy depende de ellos, son informativos.
+- **Default de `weighting`: el mismo en `ipx.similarity`, `ipx.cluster` y el wrapper sklearn**, para que el atajo y los pasos explícitos den el mismo resultado. Es `inverse_similarity_entropy`, provisional hasta el benchmark de F2 (R8, [ABIERTA Q2]).
 
 **Tipos de variable** (sobreescribibles con `feature_types`):
 
@@ -398,7 +398,7 @@ Vacío vs. vacío = 1; vacío vs. no vacío = 0. `[]` **no** es faltante; sólo 
 | `inverse_similarity_entropy` | 1/H si H > 0, si no 0. Antecedente: Dash & Liu (2000, 2002). |
 | callable | protocolo `WeightingStrategy`: `fn(feature: pd.Series, similarity: ndarray, comparable: ndarray) -> float`, con la columna original, la matriz sᵢⱼₖ (n × n) y la máscara δᵢⱼₖ. Devuelve un peso finito ≥ 0. **[DECISIÓN]** |
 
-`res.weights` / `S.attrs["enredado"]["weights"]` se ordena por `weight` descendente, como en USAGE Paso 6. **[DECISIÓN]** Con `missing='raise'`, el error salta cuando algún par queda sin variables comparables, no ante cualquier faltante (Gower por pares ya los maneja).
+`res.weights` / `S.attrs["infoplex"]["weights"]` se ordena por `weight` descendente, como en USAGE Paso 6. **[DECISIÓN]** Con `missing='raise'`, el error salta cuando algún par queda sin variables comparables, no ante cualquier faltante (Gower por pares ya los maneja).
 
 Los nombres `*_normalized` → `ValueError` explicando que no cambian el resultado (D6). Si todos los pesos son 0 → `ValueError`. Una variable constante tiene peso 0 con `inverse_similarity_entropy` (documentado como intencional).
 
@@ -406,7 +406,7 @@ Los nombres `*_normalized` → `ValueError` explicando que no cambian el resulta
 
 **Propiedades garantizadas:** simetría; valores en [0, 1] ∪ {NaN}; diagonal 1 sin faltantes; invariancia al orden de columnas, a transformaciones afines positivas de una numérica y a la escala de los pesos; equivariancia a la permutación de filas.
 
-### 7.4 `en.graph`
+### 7.4 `ipx.graph`
 
 ```python
 def graph(*, similarity: ArrayLike | pd.DataFrame | None = None,
@@ -424,13 +424,13 @@ def graph(*, similarity: ArrayLike | pd.DataFrame | None = None,
 | `knn=k` | j ∈ kNN(i), i → j | `DiGraph` |
 | `knn=k, mutual=True` | i ∈ kNN(j) y j ∈ kNN(i) | `Graph` |
 
-- Hay que dar exactamente uno de `threshold` o `knn`; si no → `TypeError`. El umbral `'auto'` vive sólo en `en.cluster`, porque necesita un detector de comunidades: `en.graph` no depende de `_community`. **[DECISIÓN]** `threshold=0` da el grafo completo.
+- Hay que dar exactamente uno de `threshold` o `knn`; si no → `TypeError`. El umbral `'auto'` vive sólo en `ipx.cluster`, porque necesita un detector de comunidades: `ipx.graph` no depende de `_community`. **[DECISIÓN]** `threshold=0` da el grafo completo.
 - `symmetrize=True` convierte el resultado dirigido en `Graph` con peso max(Sᵢⱼ, Sⱼᵢ). Se usa el máximo porque se combinan similitudes; en comunidades, `directed='symmetrize'` usa la suma porque combina flujos. Hay que documentarlo.
 - Todos los nodos se agregan, incluidos los aislados (D4). NaN ⇒ sin arista. Empates de kNN: orden estable por posición. Las aristas llevan `weight` y `distance`.
 - Validaciones: matriz cuadrada, `len(nodes) == n`, nodos únicos, similitud en [0, 1] (si no → `ValueError` que sugiere `distance=`), `0 ≤ threshold ≤ 1`, `1 ≤ knn < n`, distancia ≥ 0.
 - Simetría: `np.allclose(S, S.T, equal_nan=True)`.
 
-**`to_similarity`** (también en `en.cluster`):
+**`to_similarity`** (también en `ipx.cluster`):
 
 | Valor | s = |
 |---|---|
@@ -454,11 +454,11 @@ Sea S = `similarity(node_table(G)[attributes], ...)`.
 - En `combine`, la normalización por capa (R5) evita que la escala de los pesos estructurales domine sobre la similitud. `layer_weights` cumple el papel del α de EVA o SA-Cluster.
 - En `reweight` no se normaliza: la partición que maximiza Q es invariante a reescalar globalmente los pesos.
 
-### 7.6 `en.node_table`
+### 7.6 `ipx.node_table`
 
 `node_table(G, attributes=None) -> pd.DataFrame`: índice = `list(G.nodes)`, columnas = unión de las claves de los atributos (o las pedidas), NaN donde falte. Nunca muta G. **[DECISIÓN]** Un atributo pedido que no tiene ningún nodo → `KeyError` con los disponibles (casi siempre es un error de tipeo).
 
-### 7.7 `en.Multiplex`
+### 7.7 `ipx.Multiplex`
 
 ```python
 class Multiplex(MutableMapping[str, nx.Graph]):
@@ -504,7 +504,7 @@ Devuelve un DataFrame con índice = variables, ordenado por `adjusted` descenden
 - `data` puede ser la tabla original o un grafo con atributos; los nodos se alinean con `labels.index` (falta un nodo → `KeyError`).
 - Documentar que `explain` describe asociación, no valida los clusters: los metadatos no son la verdad de fondo (Peel et al. 2017).
 
-### 7.9 `enredado.information`
+### 7.9 `infoplex.information`
 
 ```python
 discrete_entropy(counts, *, base=2, correction="miller_madow") -> float
@@ -536,7 +536,7 @@ adjusted_mutual_information(x, y) -> float               # AMI, adimensional (R6
 - **`null_samples=0`:** se desactiva el nulo y se usa Q cruda (comportamiento del prototipo, documentado como no recomendado). En `scan`, `null_mean` y `null_std` quedan NaN y `delta_q` = `modularity`.
 - **Casos degenerados:**
   - Un candidato sin aristas aparece en `scan` con NaN y se descarta.
-  - Si G_t no admite intercambios (grafo completo o demasiado pequeño), Q_nulo = NaN y el candidato se descarta. **[DECISIÓN]** Se registra en el logger `"enredado"` (nivel INFO) en lugar de un `UserWarning`: con la rejilla por defecto, el candidato más disperso suele ser demasiado pequeño, y un aviso en cada llamada sería ruido.
+  - Si G_t no admite intercambios (grafo completo o demasiado pequeño), Q_nulo = NaN y el candidato se descarta. **[DECISIÓN]** Se registra en el logger `"infoplex"` (nivel INFO) en lugar de un `UserWarning`: con la rejilla por defecto, el candidato más disperso suele ser demasiado pequeño, y un aviso en cada llamada sería ruido.
   - Si ningún candidato es válido → `ThresholdSelectionError`.
 - **Semillas:** las de los nulos se derivan de `random_state`, así que el resultado es reproducible.
 - **Costo:** `candidates × (1 + null_samples)` ejecuciones del detector, 220 por defecto. Entra en el objetivo de §11 para n = 5 000, a verificar en el benchmark.
@@ -554,25 +554,25 @@ adjusted_mutual_information(x, y) -> float               # AMI, adimensional (R6
 
 Verificado en local (RESEARCH §3.2):
 - `leiden_communities` existe desde networkx 3.5, pero con DiGraph lanza `NotImplemented` hasta la 3.6. Funciona dirigido desde la **3.7** (R7).
-- En 3.7 su métrica por defecto es **CPM**, así que enredado debe pasar siempre `metric="modularity"` para que `resolution` y `modularity` signifiquen lo mismo en todos los backends.
+- En 3.7 su métrica por defecto es **CPM**, así que InfoplexPy debe pasar siempre `metric="modularity"` para que `resolution` y `modularity` signifiquen lo mismo en todos los backends.
 
-¹ `asyn_lpa_communities` corre sobre un DiGraph, pero propaga sólo por los sucesores, lo cual no es un algoritmo dirigido bien fundado. enredado lo declara como no dirigido y aplica la política U4.
+¹ `asyn_lpa_communities` corre sobre un DiGraph, pero propaga sólo por los sucesores, lo cual no es un algoritmo dirigido bien fundado. InfoplexPy lo declara como no dirigido y aplica la política U4.
 
 - `register_backend(name, fn, *, supports_directed)` es interno en v0.1; se hará público cuando entren Leiden e Infomap (v0.2).
 - La partición siempre cubre todos los nodos; los aislados son singletons.
 
-### 7.12 `enredado.sklearn.EntropyGowerClustering`
+### 7.12 `infoplex.sklearn.EntropyGowerClustering`
 
-- `__init__(**params)` acepta los mismos parámetros planos que `en.cluster` (excepto `data`/`similarity`/`distance`/`nodes`), los guarda sin validarlos y los expone en `get_params()`/`set_params()`.
-- `fit(X)` llama a `en.cluster(X, **params)`, guarda `result_` y `labels_` (ndarray) y devuelve `self`. `fit_predict(X)`. Los atributos antes de `fit` → `NotFittedError`.
+- `__init__(**params)` acepta los mismos parámetros planos que `ipx.cluster` (excepto `data`/`similarity`/`distance`/`nodes`), los guarda sin validarlos y los expone en `get_params()`/`set_params()`.
+- `fit(X)` llama a `ipx.cluster(X, **params)`, guarda `result_` y `labels_` (ndarray) y devuelve `self`. `fit_predict(X)`. Los atributos antes de `fit` → `NotFittedError`.
 - No importa sklearn; la compatibilidad se prueba con `sklearn.base.clone` en los tests.
-- Nombre de la clase: `EntropyGowerClustering` (R9). El módulo `enredado.sklearn` cambia de nombre junto con el paquete ([ABIERTA Q1]).
+- Nombre de la clase: `EntropyGowerClustering` (R9). El módulo es `infoplex.sklearn` (Q1).
 
-### 7.13 `enredado.viz` (extra `[viz]`)
+### 7.13 `infoplex.viz` (extra `[viz]`)
 
-`plot_multiplex_3d(mx, *, layout=nx.spring_layout, ax=None, seed=None) -> Axes`, portado de `LayeredNetworkGraph`. No dibuja en `__init__`; marca las capas dirigidas; si falta matplotlib → `ImportError` con `uv add "enredado[viz]"`.
+`plot_multiplex_3d(mx, *, layout=nx.spring_layout, ax=None, seed=None) -> Axes`, portado de `LayeredNetworkGraph`. No dibuja en `__init__`; marca las capas dirigidas; si falta matplotlib → `ImportError` con `uv add "infoplexpy[viz]"`.
 
-### 7.14 `en.datasets` (U20)
+### 7.14 `ipx.datasets` (U20)
 
 Datos **sintéticos** de bibliotecas ficticias con grupos plantados. Sirven para que los ejemplos de `USAGE.md` y del README se puedan ejecutar, para los tests y para demostraciones.
 
@@ -614,7 +614,7 @@ def make_libraries(n_samples: int = 48, *, n_clusters: int = 4, missing_rate: fl
 - Los CSV se generan con `scripts/generate_datasets.py` (que llama a `_generate.py` con semilla fija) y se versionan en el repositorio. Regenerarlos es manual y deliberado.
 - Los datos son ficticios. Los municipios son nombres reales, pero las bibliotecas y sus valores no existen. La licencia es la del paquete (BSD-3).
 
-**Tests**: esquema y tipos de cada columna; `[]` frente a NaN al cargar; 48 nodos en los tres conjuntos; `loans` dirigido y con pesos enteros; aristas paralelas en `agreements`; los CSV están dentro de la wheel; `make_libraries` es reproducible con la misma semilla; `en.cluster(df)` recupera `truth` con ARI ≥ 0.9 sobre `make_libraries(n_samples=300)`.
+**Tests**: esquema y tipos de cada columna; `[]` frente a NaN al cargar; 48 nodos en los tres conjuntos; `loans` dirigido y con pesos enteros; aristas paralelas en `agreements`; los CSV están dentro de la wheel; `make_libraries` es reproducible con la misma semilla; `ipx.cluster(df)` recupera `truth` con ARI ≥ 0.9 sobre `make_libraries(n_samples=300)`.
 
 ## 8. Ejemplos canónicos
 
@@ -658,7 +658,7 @@ MissingDataWarning(UserWarning)
 - **Memoria O(n²):** Gower acumula el numerador Σwδs y el denominador Σwδ variable por variable. Las estrategias de similitud hacen dos pasadas (entropía por variable → descartar → acumular con pesos).
 - `dtype=np.float32` opcional.
 - Vectorización: numéricas por *broadcasting*; categóricas con `pd.factorize` + comparación; multi-etiqueta con una matriz binaria B (n×L) e intersecciones `B @ B.T`.
-- Objetivo (máquina de desarrollo): n = 5 000, p = 20, `en.cluster(df)` con `threshold='auto'` (incluido el nulo, R1) < 120 s y < 2 GB de pico. **[ABIERTA Q12] No se cumple:** con los defaults, n = 200 tarda ~150 s, y el 77 % del tiempo es Leiden de networkx (Python puro) en las 220 corridas del escaneo. La memoria está bien. Mediciones y opciones en `benchmarks/performance/REPORT.md`. Benchmark con `@pytest.mark.slow`. Si no se cumple, primero se reduce `null_samples` o los candidatos del nulo (p. ej. calcularlo sólo para los 5 mejores Q), antes de cambiar la API.
+- Objetivo (máquina de desarrollo): n = 5 000, p = 20, `ipx.cluster(df)` con `threshold='auto'` (incluido el nulo, R1) < 120 s y < 2 GB de pico. **[ABIERTA Q12] No se cumple:** con los defaults, n = 200 tarda ~150 s, y el 77 % del tiempo es Leiden de networkx (Python puro) en las 220 corridas del escaneo. La memoria está bien. Mediciones y opciones en `benchmarks/performance/REPORT.md`. Benchmark con `@pytest.mark.slow`. Si no se cumple, primero se reduce `null_samples` o los candidatos del nulo (p. ej. calcularlo sólo para los 5 mejores Q), antes de cambiar la API.
 - Fuera de `_similarity/gower.py` no se asume una matriz densa, para permitir kNN disperso en v0.2.
 
 ## 12. Tests
@@ -667,12 +667,12 @@ Herramientas: `pytest`, `pytest-cov`, `hypothesis`, `scikit-learn` (sólo dev: A
 
 ```
 tests/
-├── conftest.py                    # fixtures sobre en.datasets (make_libraries), SBM no dirigido y dirigido, grafo con atributos
+├── conftest.py                    # fixtures sobre ipx.datasets (make_libraries), SBM no dirigido y dirigido, grafo con atributos
 ├── information/                   # entropy, mutual
 ├── similarity/                    # types, kernels, weighting, gower, conversion
 ├── graphs/                        # construction, threshold, attributes, utils
 ├── community/                     # backends, partition
-├── test_api_dispatch.py           # en.cluster: despacho, ambigüedad, parámetros no aplicables
+├── test_api_dispatch.py           # ipx.cluster: despacho, ambigüedad, parámetros no aplicables
 ├── test_result.py                 # Clustering: labels, repr, annotate, explain
 ├── test_multiplex.py
 ├── test_sklearn.py
@@ -690,7 +690,7 @@ tests/
 - Multi-etiqueta: `{a,b}` vs `{b,c}` → coseno 0.5, Jaccard 1/3; `[]` vs `[]` → 1; `None` excluido.
 - Ponderación: una variable constante tiene peso 0; los pesos explícitos ganan; claves desconocidas, todos los pesos 0 y `*_normalized` → error.
 - `to_similarity`: valores conocidos para los tres modos; un callable fuera de [0, 1] → error.
-- `en.graph`: aislados presentes; aristas no crecientes con el umbral; kNN da out-degree k; mutual ⊆ knn; NaN sin arista; `threshold` + `knn` → error.
+- `ipx.graph`: aislados presentes; aristas no crecientes con el umbral; kNN da out-degree k; mutual ⊆ knn; NaN sin arista; `threshold` + `knn` → error.
 - `how`: `reweight` sólo tiene aristas de G; `replace` = `cluster(node_table)`; `combine` = cluster de la multiplex equivalente.
 - Umbral con nulo (R1):
   - los grafos aleatorizados preservan la secuencia de grados (in y out en el caso dirigido);
@@ -712,23 +712,23 @@ Sobre DataFrames mixtos generados (n ∈ [2, 30], con NaN): las propiedades de �
 
 ### 12.4 Integración y calidad
 
-- **SBM con atributos** (3 bloques): `en.cluster(df)` con ARI ≥ 0.9 (semilla fija); variante dirigida con `knn`; `en.cluster(G)` sobre la estructura del SBM con ARI ≥ 0.9.
+- **SBM con atributos** (3 bloques): `ipx.cluster(df)` con ARI ≥ 0.9 (semilla fija); variante dirigida con `knn`; `ipx.cluster(G)` sobre la estructura del SBM con ARI ≥ 0.9.
 - **Reproducibilidad:** misma semilla → `labels.equals`.
 - **sklearn:** `clone`, `get_params`/`set_params` ida y vuelta.
 - **Paridad con el prototipo:** sin faltantes y con `multilabel_metric='cosine'`, Gower con `uniform` y `feature_entropy` coincide con `sandbox/multiplex_network.py` (`np.allclose`, con las entropías convertidas a nats para comparar). `similarity_entropy` difiere por D7, y eso se documenta. D1–D11 tienen cada uno un test. **[DECISIÓN]** El prototipo falla con listas de más de una etiqueta o vacías (`isnull(lista)`, D3) y con pandas 3 (`applymap`, D13), así que la paridad usa listas de una sola etiqueta y esos fallos quedan como tests de regresión.
-- **Arquitectura:** en un proceso limpio, `import enredado` no carga matplotlib ni sklearn; `enredado.multiplex` no carga `enredado._similarity`; `enredado.information` no carga pandas ni networkx; `enredado.graph` es una función, no un módulo. **[DECISIÓN]** Importar un subpaquete ejecuta `enredado/__init__`, que carga toda la biblioteca, así que las reglas de `information` y `multiplex` se verifican sobre el grafo de imports transitivo (estático); sólo `import enredado` se verifica en un proceso limpio.
+- **Arquitectura:** en un proceso limpio, `import infoplex` no carga matplotlib ni sklearn; `infoplex.multiplex` no carga `infoplex._similarity`; `infoplex.information` no carga pandas ni networkx; `infoplex.graph` es una función, no un módulo. **[DECISIÓN]** Importar un subpaquete ejecuta `infoplex/__init__`, que carga toda la biblioteca, así que las reglas de `information` y `multiplex` se verifican sobre el grafo de imports transitivo (estático); sólo `import infoplex` se verifica en un proceso limpio.
 - **Privacidad** (`tests/test_privacy.py`, regla 9 de `AGENTS.md`): recorre los archivos versionados (`git ls-files`; si no hay git, el árbol menos lo ignorado) y falla si encuentra:
   - rutas absolutas de usuario (`C:\Users\`, `/home/`, `/Users/`);
   - direcciones de correo fuera de una lista blanca vacía por defecto;
   - archivos `.env`;
-  - CSV, XLSX, Parquet o JSON de datos fuera de `src/enredado/datasets/data/`;
+  - CSV, XLSX, Parquet o JSON de datos fuera de `src/infoplex/datasets/data/`;
   - palabras de conexión a bases (`neo4j://`, `bolt://`, `password=`).
 
   Complementa a gitleaks en pre-commit (§13.1), que busca credenciales. **[DECISIÓN]** `AGENTS.md`, `docs/SPEC.md` y el propio test quedan exceptuados sólo de los patrones de rutas y de conexión, porque los citan para definir la regla. La excepción va en una lista explícita dentro del test, no en un comodín.
 
 ### 12.5 Espejo de `USAGE.md` y decisiones U1–U20
 
-`tests/usage/` reproduce cada bloque de código de `USAGE.md` (**[DECISIÓN]** agrupados en `test_step0_1_2.py`, `test_step3_4.py` y `test_step5_6_7.py`, con una función por paso) con `en.datasets` y verifica tipos, formas, nombres de atributos y textos de error. Cada decisión U1–U20 queda cubierta por al menos un test, referenciado en un comentario `# U<n>`.
+`tests/usage/` reproduce cada bloque de código de `USAGE.md` (**[DECISIÓN]** agrupados en `test_step0_1_2.py`, `test_step3_4.py` y `test_step5_6_7.py`, con una función por paso) con `ipx.datasets` y verifica tipos, formas, nombres de atributos y textos de error. Cada decisión U1–U20 queda cubierta por al menos un test, referenciado en un comentario `# U<n>`.
 
 ### 12.6 Benchmark de ponderación (F2, decide Q2 y N1)
 
@@ -742,7 +742,7 @@ Es un script reproducible en `benchmarks/weighting/` (no forma parte de la suite
   - `feature_entropy`;
   - pesos de D'Orazio 2024, como referencia externa en R, si es viable; si no, se documenta.
 - **Métricas:**
-  - ARI de `en.cluster` frente a los clusters plantados;
+  - ARI de `ipx.cluster` frente a los clusters plantados;
   - **sesgo por tipo**: peso medio que recibe una variable de ruido según su tipo, que idealmente es igual entre tipos;
   - peso informativas / peso ruido.
 - **Regla de decisión:** el default es la estrategia con mejor ARI mediano **sin** sesgo por tipo significativo. Si `inverse_similarity_entropy` muestra sesgo con el estimador actual pero no con el homogéneo, se adopta el homogéneo.
@@ -756,13 +756,13 @@ Cobertura ≥ 90 % global y ≥ 95 % en `_similarity`, `_community` y `_api.py`.
 ### 13.1 Repositorio
 
 ```
-enredado/
+InfoplexPy/
 ├── pyproject.toml
 ├── uv.lock
 ├── README.md                  # en inglés, traducción de README.es.md
 ├── README.es.md               # se deriva de docs/USAGE.md
 ├── CHANGELOG.md
-├── LICENSE                    # BSD-3-Clause (R4), "Copyright (c) 2026, The enredado developers"
+├── LICENSE                    # BSD-3-Clause (R4), "Copyright (c) 2026, The InfoplexPy developers"
 ├── .python-version
 ├── .gitattributes             # finales de línea LF
 ├── .gitignore                 # __pycache__, .venv, .env, data/ y salidas locales
@@ -780,8 +780,8 @@ enredado/
 ├── benchmarks/weighting/      # §12.6; resultados en REPORT.md
 ├── benchmarks/performance/   # §11; resultados en REPORT.md
 ├── mkdocs.yml                 # sitio de documentación de usuario (es + en), grupo docs
-├── scripts/generate_datasets.py   # regenera los CSV de en.datasets (§7.14)
-├── src/enredado/...
+├── scripts/generate_datasets.py   # regenera los CSV de ipx.datasets (§7.14)
+├── src/infoplex/...
 ├── tests/...
 ├── examples/
 └── sandbox/                   # prototipo congelado, excluido del build
@@ -791,13 +791,13 @@ enredado/
 
 ```toml
 [project]
-name = "enredado"
+name = "infoplexpy"
 version = "0.1.0.dev0"
 description = "Machine learning on graphs with information theory"
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-authors = [{ name = "The enredado developers" }]   # sin correos personales (AGENTS regla 9)
+authors = [{ name = "The InfoplexPy developers" }]   # sin correos personales (AGENTS regla 9)
 requires-python = ">=3.12"                 # lo impone networkx 3.7 (R7)
 dependencies = [
     "numpy>=1.26",
@@ -827,7 +827,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --cov=enredado --cov-report=term-missing -m 'not slow'"
+addopts = "-ra --strict-markers --cov=infoplex --cov-report=term-missing -m 'not slow'"
 markers = ["slow: benchmarks y casos grandes"]
 
 [tool.ruff]
@@ -840,7 +840,7 @@ convention = "numpy"
 
 [tool.mypy]
 strict = true
-packages = ["enredado"]
+packages = ["infoplex"]
 ```
 
 ### 13.3 Comandos
@@ -864,11 +864,11 @@ Matriz {ubuntu, windows} × Python {3.12, 3.13, 3.14} con `astral-sh/setup-uv`: 
 |---|---|---|
 | F0 | Esqueleto `uv`, CI, `exceptions.py`, `_validation.py`, `test_architecture.py` | — |
 | F1 | `information` (entropía, información mutua) | F0 |
-| F2 | `_similarity` + `en.similarity` + paridad con el prototipo + **benchmark de ponderación (§12.6) que cierra Q2** | F1 |
-| F3 | `_graphs` (construction, utils, attributes) + `_community` + `en.graph` + `en.node_table` + matriz §12.2 | F0 |
-| F4 | `Clustering` + `en.cluster` (tabla, grafo, matrices) + umbral auto + `explain` + `tests/usage` pasos 1–4, 6, 7 | F2, F3 |
+| F2 | `_similarity` + `ipx.similarity` + paridad con el prototipo + **benchmark de ponderación (§12.6) que cierra Q2** | F1 |
+| F3 | `_graphs` (construction, utils, attributes) + `_community` + `ipx.graph` + `ipx.node_table` + matriz §12.2 | F0 |
+| F4 | `Clustering` + `ipx.cluster` (tabla, grafo, matrices) + umbral auto + `explain` + `tests/usage` pasos 1–4, 6, 7 | F2, F3 |
 | F5 | `Multiplex` + `how=` + `tests/usage` paso 5 | F4 |
-| F6 | `enredado.sklearn`, `viz`, README (es + en) desde `USAGE.md`, `USAGE.en.md`, `docs/algorithm.md` (es + en), release 0.1.0 | F4, F5 |
+| F6 | `infoplex.sklearn`, `viz`, README (es + en) desde `USAGE.md`, `USAGE.en.md`, `docs/algorithm.md` (es + en), release 0.1.0 | F4, F5 |
 
 F2 y F3 pueden avanzar en paralelo.
 
@@ -876,12 +876,12 @@ F2 y F3 pueden avanzar en paralelo.
 
 | # | Pregunta | Bloquea | Cómo se cierra |
 |---|---|---|---|
-| Q1 | **Nombre definitivo de la biblioteca** (paquete, import y alias). `enredado` es el nombre de trabajo (antes `enred`) y con él se construye desde F0. | Publicación (F6) | Decisión del PO. Candidatos: `enredado`, `madeja`, `renyi`, `entropx`, todos libres en PyPI (`enredado` verificado el 2026-11-30). |
 | Q2 | ¿Con qué estimador de entropía se calcula el default `inverse_similarity_entropy` para que no sesgue por tipo (N1)? | Siguiente iteración | El PO decidió mantener el default (R10). Queda abierto rediseñar el estimador; se evalúa con `benchmarks/weighting/run.py`. |
 | Q12 | Rendimiento de `threshold='auto'`: el objetivo de §11 no se cumple (n = 200 ≈ 150 s). ¿Bajar defaults (`candidates`, `null_samples`), escaneo en dos etapas, backend Leiden acelerado opcional, `knn` por defecto para n grande o reescribir el objetivo? | — | **El PO decidió dejarla abierta (2026-12-01):** es una limitación conocida de la 0.1; no se cambian los defaults. Opciones en `benchmarks/performance/REPORT.md`. |
 
 Cerradas:
 - **Con la simulación:** Q5 (scipy: la supra-adyacencia pasa a v0.2), Q7 (sin `impute`/`neutral`) y Q8 (grafo atribuido → `how=`).
+- **Nombre (PO, 2026-12-01):** Q1 → **InfoplexPy**; distribución `infoplexpy`, import `infoplex`, alias `ipx` (antes `enredado`, y antes `enred`).
 - **Con el benchmark (R10, decisiones del PO del 2026-12-01):** se mantiene el default `inverse_similarity_entropy` (el estimador sigue abierto en Q2); Q10 → `similarity_entropy` se mantiene como experimental; Q11 → no se submuestrean pares en v0.1.
 - **Con la investigación (§3.1):** nombre de la clase → `EntropyGowerClustering`, sin la sigla EGC (R9); Q3 → BSD-3-Clause (R4); Q4 → inglés en código, docstrings y errores; documentos de diseño sólo en español; documentación de usuario (README, USAGE, `algorithm.md`, sitio) en español e inglés, donde manda el español (confirmada por el PO el 2026-11-30); Q6 → Jaccard (R3); Q9 → normalizar por capa con `normalize='mean'` (R5).
 
@@ -908,7 +908,7 @@ Cerradas:
 
 ### Publicación (Fase P)
 - [ ] `uv sync && uv run pytest` en verde en la CI: Windows y Linux, Python 3.12–3.14.
-- [ ] Nombre definitivo decidido (Q1) y aplicado en el código y los documentos.
+- [x] Nombre definitivo decidido (Q1) y aplicado en el código y los documentos.
 - [ ] Rendimiento de §11 (Q12) resuelto o con el objetivo reescrito.
 - [ ] Documentación publicada.
 - [ ] Publicado en PyPI.

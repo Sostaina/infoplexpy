@@ -1,13 +1,13 @@
-"""enredado.sklearn.EntropyGowerClustering (U19, SPEC §7.12)."""
+"""infoplex.sklearn.EntropyGowerClustering (U19, SPEC §7.12)."""
 
 from __future__ import annotations
 
 import pytest
 from sklearn.base import clone
 
-import enredado as en
-from enredado.exceptions import NotFittedError
-from enredado.sklearn import EntropyGowerClustering
+import infoplex as ipx
+from infoplex.exceptions import NotFittedError
+from infoplex.sklearn import EntropyGowerClustering
 from tests.conftest import sbm_table
 
 
@@ -39,13 +39,13 @@ def test_fit_matches_cluster() -> None:
     df, _ = sbm_table([10, 10], seed=0)
     model = EntropyGowerClustering(knn=4, weighting="uniform", random_state=1)
     labels = model.fit_predict(df)
-    expected = en.cluster(df, knn=4, weighting="uniform", random_state=1)
+    expected = ipx.cluster(df, knn=4, weighting="uniform", random_state=1)
     assert (labels == expected.labels.to_numpy()).all()
     assert model.fit(df) is model
     assert repr(model) == "EntropyGowerClustering(weighting='uniform', knn=4, random_state=1)"
 
 
 def test_sklearn_is_not_imported_by_the_module() -> None:
-    import enredado.sklearn as module
+    import infoplex.sklearn as module
 
     assert "sklearn" not in module.__dict__

@@ -4,7 +4,7 @@
 
 ## Resumen
 
-Presentamos `enredado`, una biblioteca de Python que agrupa datos mixtos (numéricos, categóricos y multi-etiqueta, con faltantes), grafos y redes multiplex con una sola tubería: similitud de Gower → grafo → comunidades (Leiden) → explicación en bits. La idea original era ponderar cada variable por la inversa de la entropía de sus similitudes por pares, extendiendo a Dash & Liu (2000) de la selección a la ponderación.
+Presentamos `InfoplexPy`, una biblioteca de Python que agrupa datos mixtos (numéricos, categóricos y multi-etiqueta, con faltantes), grafos y redes multiplex con una sola tubería: similitud de Gower → grafo → comunidades (Leiden) → explicación en bits. La idea original era ponderar cada variable por la inversa de la entropía de sus similitudes por pares, extendiendo a Dash & Liu (2000) de la selección a la ponderación.
 
 El resultado principal es negativo para esa idea. En 60 conjuntos sintéticos con una variable informativa y una de ruido por tipo, la ponderación inversa por entropía tiene el peor ARI de las cinco estrategias (mediana 0.17) y le da a una categórica de ruido el 40 % del peso. Ninguna de las ponderaciones por entropía distingue las variables informativas del ruido. La tubería en sí funciona: en grafos con bloques plantados recupera la partición (ARI ≥ 0.9), y el umbral automático con modelo nulo corrige el sesgo de densidad de la modularidad. Su costo, en cambio, crece aproximadamente como n².
 
@@ -17,7 +17,7 @@ Quien quiere agrupar una tabla mixta se topa con cuatro problemas:
 3. Los datos relacionales no siempre son una tabla: hay grafos dirigidos, multigrafos, matrices y varias capas.
 4. Las librerías de comunidades devuelven particiones, pero no dicen qué variables las explican.
 
-`enredado` ataca los cuatro con una función (`en.cluster`) y un resultado explicable. La pregunta de investigación es si la entropía de las similitudes sirve para elegir los pesos.
+`InfoplexPy` ataca los cuatro con una función (`ipx.cluster`) y un resultado explicable. La pregunta de investigación es si la entropía de las similitudes sirve para elegir los pesos.
 
 ## 2. Método
 
@@ -98,7 +98,7 @@ En los datos sintéticos que trae la biblioteca (`load_libraries`, 48 biblioteca
 
 Con el default, los clusters salen por municipio: la variable de ruido recibe el 52 % del peso.
 
-En una tabla con bloques plantados y sin variables de ruido (3 bloques de 20, umbral automático), `feature_entropy` y `similarity_entropy` recuperan los bloques (ARI 1.00), `uniform` llega a 0.78–0.88 y la inversa a 0.60–0.76. En grafos de bloques estocásticos (no dirigidos y dirigidos), `en.cluster(G)` recupera la partición con ARI ≥ 0.9.
+En una tabla con bloques plantados y sin variables de ruido (3 bloques de 20, umbral automático), `feature_entropy` y `similarity_entropy` recuperan los bloques (ARI 1.00), `uniform` llega a 0.78–0.88 y la inversa a 0.60–0.76. En grafos de bloques estocásticos (no dirigidos y dirigidos), `ipx.cluster(G)` recupera la partición con ARI ≥ 0.9.
 
 ### 3.3 El modelo nulo del umbral
 
@@ -106,7 +106,7 @@ Sobre un grafo aleatorio disperso (Erdős–Rényi, n = 120, p = 0.03), la modul
 
 ### 3.4 Rendimiento
 
-Tiempo de `en.cluster` con el umbral automático (p = 20, con `tracemalloc`, que infla los tiempos ~2×):
+Tiempo de `ipx.cluster` con el umbral automático (p = 20, con `tracemalloc`, que infla los tiempos ~2×):
 
 | n | Default (20 candidatos, 10 nulos) | 10 candidatos, 3 nulos | kNN |
 |---|---|---|---|
@@ -135,7 +135,7 @@ El 77 % del tiempo es Leiden de networkx (Python puro), que corre 220 veces por 
 
 ## 6. Conclusión
 
-La tubería de `enredado` resuelve el problema práctico: agrupar con una línea tablas mixtas, grafos y multiplex, y explicar el resultado en bits. La hipótesis de que la entropía de las similitudes elige buenos pesos no se sostiene con el estimador actual: sesga hacia las categóricas y no distingue informativas de ruido. Hasta rediseñar el estimador, `uniform` o `feature_entropy` dan mejores resultados en estos datos.
+La tubería de `InfoplexPy` resuelve el problema práctico: agrupar con una línea tablas mixtas, grafos y multiplex, y explicar el resultado en bits. La hipótesis de que la entropía de las similitudes elige buenos pesos no se sostiene con el estimador actual: sesga hacia las categóricas y no distingue informativas de ruido. Hasta rediseñar el estimador, `uniform` o `feature_entropy` dan mejores resultados en estos datos.
 
 ## Reproducir
 

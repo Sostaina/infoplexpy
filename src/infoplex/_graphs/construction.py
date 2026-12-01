@@ -1,4 +1,4 @@
-"""Similarity or distance matrix → networkx graph (``en.graph``, SPEC §7.4)."""
+"""Similarity or distance matrix → networkx graph (``ipx.graph``, SPEC §7.4)."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike, NDArray
 
-from enredado._similarity.conversion import check_similarity_values
-from enredado._similarity.conversion import to_similarity as convert_distance
+from infoplex._similarity.conversion import check_similarity_values
+from infoplex._similarity.conversion import to_similarity as convert_distance
 
 __all__ = ["as_matrix", "graph", "is_symmetric", "similarity_graph"]
 
@@ -113,15 +113,15 @@ def similarity_graph(
 def _check_mode(threshold: Any, knn: Any, n: int) -> None:
     if (threshold is None) == (knn is None):
         raise TypeError(
-            "en.graph() needs exactly one of threshold= or knn=.\n"
+            "ipx.graph() needs exactly one of threshold= or knn=.\n"
             "  threshold=t  edge when S[i,j] >= t (0 <= t <= 1)\n"
             "  knn=k        edge i → j for the k most similar j (mutual=True: both ways)"
         )
     if threshold is not None:
         if isinstance(threshold, str):
             raise TypeError(
-                "threshold='auto' needs a community detector, so it only exists in en.cluster().\n"
-                "  Use en.cluster(similarity=S) or give a number: en.graph(..., threshold=0.6)"
+                "threshold='auto' needs a community detector, so it only exists in ipx.cluster().\n"
+                "  Use ipx.cluster(similarity=S) or give a number: ipx.graph(..., threshold=0.6)"
             )
         if not 0 <= threshold <= 1:
             raise ValueError(f"threshold must be in [0, 1]; got {threshold!r}.")
@@ -176,7 +176,7 @@ def graph(
         (similarity) and ``distance = 1 - weight``. NaN gives no edge.
     """
     if (similarity is None) == (distance is None):
-        raise TypeError("en.graph() needs exactly one of similarity= or distance=.")
+        raise TypeError("ipx.graph() needs exactly one of similarity= or distance=.")
     if distance is not None:
         D, labels = as_matrix(distance, nodes, "distance")
         S = convert_distance(D, to_similarity, sigma)

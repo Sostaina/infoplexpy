@@ -14,9 +14,9 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from enredado._api import cluster
-from enredado._result import Clustering
-from enredado.exceptions import NotFittedError
+from infoplex._api import cluster
+from infoplex._result import Clustering
+from infoplex.exceptions import NotFittedError
 
 __all__ = ["EntropyGowerClustering"]
 
@@ -31,7 +31,7 @@ _PARAMS: dict[str, Any] = {
 class EntropyGowerClustering:
     """Entropy-weighted Gower clustering as a scikit-learn style estimator.
 
-    Accepts the same flat parameters as :func:`enredado.cluster` (except the
+    Accepts the same flat parameters as :func:`infoplex.cluster` (except the
     input and the matrix options). They are stored without validation and
     checked by ``fit``, as scikit-learn expects.
 
@@ -44,9 +44,9 @@ class EntropyGowerClustering:
 
     Examples
     --------
-    >>> import enredado as en
-    >>> from enredado.sklearn import EntropyGowerClustering
-    >>> df = en.datasets.load_libraries()
+    >>> import infoplex as ipx
+    >>> from infoplex.sklearn import EntropyGowerClustering
+    >>> df = ipx.datasets.load_libraries()
     >>> model = EntropyGowerClustering(knn=5, random_state=0)
     >>> labels = model.fit_predict(df)
     """

@@ -14,31 +14,31 @@ import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike, DTypeLike, NDArray
 
-from enredado._community.backends import (
+from infoplex._community.backends import (
     DirectedPolicy,
     detect,
     get_backend,
     modularity,
     prepare_graph,
 )
-from enredado._community.partition import canonical_partition
-from enredado._graphs.attributes import node_table
-from enredado._graphs.construction import as_matrix, similarity_graph
-from enredado._graphs.threshold import select_threshold
-from enredado._graphs.utils import collapse_multigraph, describe_graph_type
-from enredado._result import Clustering
-from enredado._similarity.api import DEFAULT_WEIGHTING, similarity_table
-from enredado._similarity.conversion import (
+from infoplex._community.partition import canonical_partition
+from infoplex._graphs.attributes import node_table
+from infoplex._graphs.construction import as_matrix, similarity_graph
+from infoplex._graphs.threshold import select_threshold
+from infoplex._graphs.utils import collapse_multigraph, describe_graph_type
+from infoplex._result import Clustering
+from infoplex._similarity.api import DEFAULT_WEIGHTING, similarity_table
+from infoplex._similarity.conversion import (
     check_similarity_values,
     describe_conversion,
 )
-from enredado._similarity.conversion import (
+from infoplex._similarity.conversion import (
     to_similarity as convert_distance,
 )
-from enredado._similarity.gower import Missing
-from enredado._similarity.kernels import MultilabelMetric
-from enredado._validation import RandomState, check_option, derive_seed, make_rng
-from enredado.multiplex import Multiplex
+from infoplex._similarity.gower import Missing
+from infoplex._similarity.kernels import MultilabelMetric
+from infoplex._validation import RandomState, check_option, derive_seed, make_rng
+from infoplex.multiplex import Multiplex
 
 __all__ = ["cluster", "similarity"]
 
@@ -91,7 +91,7 @@ def similarity(
     -------
     pandas.DataFrame
         n × n, ``index`` = ``columns`` = nodes, values in [0, 1] or NaN, with
-        metadata (``weights``, ``feature_types``) in ``S.attrs["enredado"]``.
+        metadata (``weights``, ``feature_types``) in ``S.attrs["infoplex"]``.
     """
     table = node_table(data) if isinstance(data, nx.Graph) else data
     return similarity_table(
@@ -108,7 +108,7 @@ def similarity(
     )
 
 
-# --- en.cluster ------------------------------------------------------------------------------
+# --- ipx.cluster ------------------------------------------------------------------------------
 
 _SIMILARITY_INPUTS = frozenset({"table", "reweight", "combine", "replace"})
 _BUILD_INPUTS = frozenset({"table", "combine", "replace", "similarity", "distance"})
@@ -157,10 +157,10 @@ _HOW_MESSAGE = (
 )
 
 _ARRAY_MESSAGE = (
-    "en.cluster() got a numpy array as positional input, which is ambiguous.\n"
-    "  If it is a similarity matrix:  en.cluster(similarity=S)\n"
-    "  If it is a distance matrix:    en.cluster(distance=S)\n"
-    "  If it is a feature table:      en.cluster(pd.DataFrame(S, columns=[...]))"
+    "ipx.cluster() got a numpy array as positional input, which is ambiguous.\n"
+    "  If it is a similarity matrix:  ipx.cluster(similarity=S)\n"
+    "  If it is a distance matrix:    ipx.cluster(distance=S)\n"
+    "  If it is a feature table:      ipx.cluster(pd.DataFrame(S, columns=[...]))"
 )
 
 
@@ -196,7 +196,7 @@ def _input_kind(data: Any, similarity: Any, distance: Any, attributes: Any, how:
         raise TypeError(_ARRAY_MESSAGE)
     if sum(given) != 1:
         raise TypeError(
-            "en.cluster() needs exactly one input: a table or graph as first argument, "
+            "ipx.cluster() needs exactly one input: a table or graph as first argument, "
             "similarity= or distance=."
         )
     if similarity is not None:
@@ -217,8 +217,8 @@ def _input_kind(data: Any, similarity: Any, distance: Any, attributes: Any, how:
     if isinstance(data, pd.DataFrame):
         return "table"
     raise TypeError(
-        f"en.cluster() does not accept {type(data).__name__}.\n"
-        "  Options: a pandas DataFrame, a networkx graph, an en.Multiplex, "
+        f"ipx.cluster() does not accept {type(data).__name__}.\n"
+        "  Options: a pandas DataFrame, a networkx graph, an ipx.Multiplex, "
         "similarity= or distance="
     )
 
@@ -403,7 +403,7 @@ def cluster(
     how : {"reweight", "combine", "replace"}, optional
         How structure and attributes combine (SPEC §7.5).
     metric, weighting, weights, feature_types, feature_ranges, missing, multilabel_metric
-        Similarity options, as in :func:`enredado.similarity`.
+        Similarity options, as in :func:`infoplex.similarity`.
     threshold : float or "auto", default "auto"
         Similarity threshold; ``'auto'`` maximizes modularity over a
         degree-preserving null model (R1). Ignored when ``knn`` is given.
@@ -484,13 +484,13 @@ def cluster(
                 warnings.warn(
                     "the DataFrame is square with the same labels in index and columns; it is "
                     "treated as a feature table.\n"
-                    "  If it is a similarity matrix, use en.cluster(similarity=df).",
+                    "  If it is a similarity matrix, use ipx.cluster(similarity=df).",
                     UserWarning,
                     stacklevel=2,
                 )
             run.summary.append(("input", f"DataFrame ({data.shape[0]}×{data.shape[1]})"))
         S_df = similarity_table(table, attributes=attributes, **sim_options)
-        run.similarity, run.weights = S_df, S_df.attrs["enredado"]["weights"]
+        run.similarity, run.weights = S_df, S_df.attrs["infoplex"]["weights"]
         run.nodes, run.node_index = list(S_df.index), S_df.index
         label = "weights" if weights is not None else f"weighting={_name(weighting)}"
         run.summary.append(("similarity", f"{metric}, {label}"))
@@ -542,7 +542,7 @@ def cluster(
         run.nodes = list(G.nodes)
         if kind == "reweight":
             S_df = similarity_table(node_table(G), attributes=attributes, **sim_options)
-            run.similarity, run.weights = S_df, S_df.attrs["enredado"]["weights"]
+            run.similarity, run.weights = S_df, S_df.attrs["infoplex"]["weights"]
             G = _reweight(G, S_df, weight)
             run.summary.append(
                 (
@@ -635,7 +635,7 @@ def _combine(
 ) -> tuple[nx.Graph, list[set[Hashable]], float]:
     """Multiplex {structure, attributes} aggregated, then communities (SPEC §7.5)."""
     S_df = similarity_table(node_table(G), attributes=attributes, **sim_options)
-    run.similarity, run.weights = S_df, S_df.attrs["enredado"]["weights"]
+    run.similarity, run.weights = S_df, S_df.attrs["infoplex"]["weights"]
     run.nodes = list(S_df.index)
     # The attribute layer is built (and 'auto' chosen) on the attributes alone.
     layer_run = _Run(kind="table", params={}, nodes=run.nodes)

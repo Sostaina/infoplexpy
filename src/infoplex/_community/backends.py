@@ -8,14 +8,14 @@ from typing import Literal
 
 import networkx as nx
 
-from enredado._graphs.utils import (
+from infoplex._graphs.utils import (
     check_weights,
     collapse_multigraph,
     describe_graph_type,
     symmetrize_sum,
 )
-from enredado._validation import format_options
-from enredado.exceptions import UnsupportedGraphError
+from infoplex._validation import format_options
+from infoplex.exceptions import UnsupportedGraphError
 
 __all__ = [
     "Backend",

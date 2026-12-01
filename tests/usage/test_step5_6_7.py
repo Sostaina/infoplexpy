@@ -7,16 +7,16 @@ import pandas as pd
 import pytest
 from sklearn.base import clone
 
-import enredado as en
-from enredado.sklearn import EntropyGowerClustering
+import infoplex as ipx
+from infoplex.sklearn import EntropyGowerClustering
 
 
 @pytest.fixture(scope="module")
 def data() -> tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph]:
     return (
-        en.datasets.load_libraries(),
-        en.datasets.load_library_loans(),
-        en.datasets.load_library_agreements(),
+        ipx.datasets.load_libraries(),
+        ipx.datasets.load_library_loans(),
+        ipx.datasets.load_library_agreements(),
     )
 
 
@@ -25,16 +25,16 @@ def test_step5a_attributed_graph(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiG
     G = nx.Graph(M)
     nx.set_node_attributes(G, df.to_dict("index"))
     assert set(G.nodes["B01"]) == {"municipio", "usuarios_mes", "tipo", "servicios"}
-    S = en.similarity(G, attributes=["municipio", "usuarios_mes", "servicios"])
+    S = ipx.similarity(G, attributes=["municipio", "usuarios_mes", "servicios"])
     assert S.shape == (48, 48)
-    table = en.node_table(G)
+    table = ipx.node_table(G)
     assert table.shape == (48, 4)
     cols = ["municipio", "usuarios_mes", "servicios"]
     for how in ("reweight", "combine", "replace"):  # U12
-        res = en.cluster(G, attributes=cols, how=how, random_state=0)
+        res = ipx.cluster(G, attributes=cols, how=how, random_state=0)
         assert set(res.labels.index) == set(G.nodes)
     with pytest.raises(TypeError) as info:
-        en.cluster(G, attributes=cols)
+        ipx.cluster(G, attributes=cols)
     assert str(info.value).splitlines() == [
         "attributes= requires how= to say how structure and attributes combine:",
         "  how='reweight'  keep G's edges, weight × attribute similarity   "
@@ -47,12 +47,12 @@ def test_step5a_attributed_graph(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiG
 
 def test_step5b_multiplex(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph]) -> None:  # U13, U14
     df, loans, M = data
-    mx = en.Multiplex(nodes=df.index)
+    mx = ipx.Multiplex(nodes=df.index)
     mx["prestamos"] = loans
-    mx["perfil"] = en.graph(similarity=en.similarity(df[["municipio", "tipo"]]), threshold=0.7)
-    mx["servicios"] = en.graph(similarity=en.similarity(df[["servicios"]]), knn=5)
+    mx["perfil"] = ipx.graph(similarity=ipx.similarity(df[["municipio", "tipo"]]), threshold=0.7)
+    mx["servicios"] = ipx.graph(similarity=ipx.similarity(df[["servicios"]]), knn=5)
     mx.add_layer("convenios", M, missing_nodes="error")
-    assert isinstance(en.Multiplex({"prestamos": loans, "convenios": M}), en.Multiplex)
+    assert isinstance(ipx.Multiplex({"prestamos": loans, "convenios": M}), ipx.Multiplex)
     lines = repr(mx).splitlines()
     assert lines[0] == "Multiplex(48 nodes, 4 layers)"
     assert [line.split()[:2] for line in lines[1:]] == [
@@ -68,8 +68,8 @@ def test_step5b_multiplex(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph]) 
     G_all = mx.aggregate("sum", layer_weights={"prestamos": 2, "perfil": 1})
     assert type(G_all) is nx.DiGraph
     assert isinstance(mx.aggregate("sum", normalize=None), nx.DiGraph)
-    res = en.cluster(mx, random_state=0)
-    res = en.cluster(mx, aggregate="mean", layer_weights={"prestamos": 2})
+    res = ipx.cluster(mx, random_state=0)
+    res = ipx.cluster(mx, aggregate="mean", layer_weights={"prestamos": 2})
     assert repr(res).splitlines()[1] == (
         "  input      : Multiplex(3 layers) → aggregate='mean' → nx.DiGraph"
     )
@@ -77,7 +77,7 @@ def test_step5b_multiplex(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph]) 
 
 def test_step6_explain(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph]) -> None:  # U15, U16
     df, _, _ = data
-    res = en.cluster(df, random_state=0)
+    res = ipx.cluster(df, random_state=0)
     assert list(res.weights.columns) == ["weight", "entropy_bits", "type"]
     assert set(res.weights.index) == set(df.columns)
     out = res.explain(df)
@@ -94,9 +94,9 @@ def test_step7_reproducibility(
     data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph],
 ) -> None:  # U17, U18
     df, _, _ = data
-    a = en.cluster(df, random_state=0)
-    assert a.labels.equals(en.cluster(df, random_state=0).labels)
-    assert repr(en.cluster(df)).splitlines()[-1] == (
+    a = ipx.cluster(df, random_state=0)
+    assert a.labels.equals(ipx.cluster(df, random_state=0).labels)
+    assert repr(ipx.cluster(df)).splitlines()[-1] == (
         "  community  : leiden, random_state=None (not reproducible)"
     )
     counts = a.labels.value_counts()
@@ -109,5 +109,5 @@ def test_step7_sklearn(data: tuple[pd.DataFrame, nx.DiGraph, nx.MultiGraph]) -> 
     model = EntropyGowerClustering(knn=5, random_state=0)
     labels = model.fit_predict(df)
     assert len(labels) == 48
-    assert isinstance(model.result_, en.Clustering)
+    assert isinstance(model.result_, ipx.Clustering)
     assert clone(model).get_params() == model.get_params()

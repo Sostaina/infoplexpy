@@ -1,6 +1,6 @@
 # The algorithm — *entropy-weighted Gower clustering*
 
-> Formal description of the first algorithm of `enredado` (working name) and its background (SPEC R9).
+> Formal description of the first algorithm of InfoplexPy and its background (SPEC R9).
 > English translation of [algorithm.md](algorithm.md). The Spanish version is the reference; if they differ, algorithm.md wins.
 > References come from [`RESEARCH.md`](RESEARCH.md) and keep their mark: [V] verified, [C] classic not re-verified, [NV] not verified.
 
@@ -11,7 +11,7 @@ mixed table ──► weighted Gower similarity ──► graph ─────�
              (entropy weights, pairwise δ)  (threshold or kNN)    (Leiden)    (mutual information, AMI)
 ```
 
-Each stage produces a standard object (a `DataFrame` or a networkx graph), so you can enter or leave at any point (`en.similarity`, `en.graph`, `en.cluster`).
+Each stage produces a standard object (a `DataFrame` or a networkx graph), so you can enter or leave at any point (`ipx.similarity`, `ipx.graph`, `ipx.cluster`).
 
 ## 2. Gower similarity with mixed data
 

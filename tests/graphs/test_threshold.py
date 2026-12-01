@@ -7,14 +7,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import enredado as en
-from enredado._graphs.threshold import (
+import infoplex as ipx
+from infoplex._graphs.threshold import (
     SCAN_COLUMNS,
     candidate_thresholds,
     density,
     randomize,
 )
-from enredado.exceptions import ThresholdSelectionError
+from infoplex.exceptions import ThresholdSelectionError
 from tests.conftest import sbm_table
 
 
@@ -71,12 +71,12 @@ def test_density() -> None:
 
 
 @pytest.fixture(scope="module")
-def table_result() -> en.Clustering:
+def table_result() -> ipx.Clustering:
     df, _ = sbm_table([15, 15, 15], seed=3)
-    return en.cluster(df, weighting="uniform", candidates=8, null_samples=3, random_state=0)
+    return ipx.cluster(df, weighting="uniform", candidates=8, null_samples=3, random_state=0)
 
 
-def test_scan_columns_and_delta_q(table_result: en.Clustering) -> None:  # R1, D9
+def test_scan_columns_and_delta_q(table_result: ipx.Clustering) -> None:  # R1, D9
     scan = table_result.scan
     assert scan is not None
     assert list(scan.columns) == SCAN_COLUMNS
@@ -89,7 +89,7 @@ def test_scan_columns_and_delta_q(table_result: en.Clustering) -> None:  # R1, D
 
 def test_null_samples_zero_uses_raw_modularity() -> None:
     df, _ = sbm_table([10, 10], seed=1)
-    res = en.cluster(df, weighting="uniform", candidates=6, null_samples=0, random_state=0)
+    res = ipx.cluster(df, weighting="uniform", candidates=6, null_samples=0, random_state=0)
     assert res.scan is not None
     assert res.scan["null_mean"].isna().all()
     assert np.allclose(res.scan["delta_q"], res.scan["modularity"], equal_nan=True)
@@ -100,16 +100,16 @@ def test_null_samples_zero_uses_raw_modularity() -> None:
 
 def test_reproducible_with_random_state() -> None:  # U17
     df, _ = sbm_table([10, 10, 10], seed=2)
-    a = en.cluster(df, weighting="uniform", candidates=5, null_samples=2, random_state=4)
-    b = en.cluster(df, weighting="uniform", candidates=5, null_samples=2, random_state=4)
+    a = ipx.cluster(df, weighting="uniform", candidates=5, null_samples=2, random_state=4)
+    b = ipx.cluster(df, weighting="uniform", candidates=5, null_samples=2, random_state=4)
     assert a.labels.equals(b.labels)
     pd.testing.assert_frame_equal(a.scan, b.scan)
 
 
 def test_dense_candidates_are_discarded_and_logged(caplog: pytest.LogCaptureFixture) -> None:
     S = np.ones((6, 6))
-    with caplog.at_level("INFO", logger="enredado"), pytest.raises(ThresholdSelectionError):
-        en.cluster(similarity=S, candidates=[0.5, 0.9])
+    with caplog.at_level("INFO", logger="infoplex"), pytest.raises(ThresholdSelectionError):
+        ipx.cluster(similarity=S, candidates=[0.5, 0.9])
     assert "2 candidate thresholds" in caplog.text
     assert "discarded" in caplog.text
 
@@ -118,7 +118,7 @@ def test_ties_pick_the_lowest_threshold() -> None:  # D9
     S = np.eye(8)
     S[:4, :4] = S[4:, 4:] = 0.9
     np.fill_diagonal(S, 1.0)
-    res = en.cluster(similarity=S, candidates=[0.6, 0.8], null_samples=0, random_state=0)
+    res = ipx.cluster(similarity=S, candidates=[0.6, 0.8], null_samples=0, random_state=0)
     assert res.threshold == 0.6
 
 
@@ -127,7 +127,7 @@ def test_null_model_corrects_density_bias() -> None:  # R1
     G = nx.gnp_random_graph(120, 0.03, seed=5)
     S = nx.to_numpy_array(G) * 0.9
     np.fill_diagonal(S, 1.0)
-    res = en.cluster(similarity=S, candidates=[0.5], null_samples=5, random_state=0)
+    res = ipx.cluster(similarity=S, candidates=[0.5], null_samples=5, random_state=0)
     row = res.scan.iloc[0]
     assert row["modularity"] > 0.4
     assert abs(row["delta_q"]) < 0.1

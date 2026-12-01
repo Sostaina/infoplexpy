@@ -6,21 +6,21 @@ import networkx as nx
 import pandas as pd
 import pytest
 
-import enredado as en
-from enredado.exceptions import UnsupportedGraphError
+import infoplex as ipx
+from infoplex.exceptions import UnsupportedGraphError
 
 
 def test_step0_datasets() -> None:  # U20
-    df = en.datasets.load_libraries()
+    df = ipx.datasets.load_libraries()
     assert isinstance(df.head(3), pd.DataFrame)
     assert df.shape == (48, 4)
-    loans = en.datasets.load_library_loans()
-    M = en.datasets.load_library_agreements()
+    loans = ipx.datasets.load_library_loans()
+    M = ipx.datasets.load_library_agreements()
     assert isinstance(loans, nx.DiGraph)
     assert isinstance(M, nx.MultiGraph)
-    df, truth = en.datasets.load_libraries(return_truth=True)
+    df, truth = ipx.datasets.load_libraries(return_truth=True)
     assert len(truth) == 48
-    df_big, truth_big = en.datasets.make_libraries(
+    df_big, truth_big = ipx.datasets.make_libraries(
         n_samples=500, n_clusters=5, missing_rate=0.1, random_state=1
     )
     assert df_big.shape == (500, 4)
@@ -28,12 +28,14 @@ def test_step0_datasets() -> None:  # U20
 
 
 @pytest.fixture(scope="module")
-def step1() -> tuple[pd.DataFrame, en.Clustering]:
-    df = en.datasets.load_libraries()
-    return df, en.cluster(df, random_state=0)
+def step1() -> tuple[pd.DataFrame, ipx.Clustering]:
+    df = ipx.datasets.load_libraries()
+    return df, ipx.cluster(df, random_state=0)
 
 
-def test_step1_table(step1: tuple[pd.DataFrame, en.Clustering], tmp_path: object) -> None:  # U1, U2
+def test_step1_table(
+    step1: tuple[pd.DataFrame, ipx.Clustering], tmp_path: object
+) -> None:  # U1, U2
     df, res = step1
     lines = repr(res).splitlines()
     assert lines[0].startswith("Clustering(n_nodes=48, n_clusters=")
@@ -60,7 +62,7 @@ def test_step1_table(step1: tuple[pd.DataFrame, en.Clustering], tmp_path: object
 
 def test_step2_basic_graph() -> None:  # U3, U5
     G = nx.karate_club_graph()
-    res = en.cluster(G, random_state=0)
+    res = ipx.cluster(G, random_state=0)
     lines = repr(res).splitlines()
     assert lines[1] == "  input      : nx.Graph (structure only, weight='weight')"
     assert lines[2] == "  community  : leiden, random_state=0"
@@ -72,30 +74,30 @@ def test_step2_basic_graph() -> None:  # U3, U5
 
 
 def test_step2_directed() -> None:  # U4
-    loans = en.datasets.load_library_loans()
+    loans = ipx.datasets.load_library_loans()
     assert loans.edges["B01", "B02"] == {"weight": 15}
-    res = en.cluster(loans, random_state=0)
+    res = ipx.cluster(loans, random_state=0)
     lines = repr(res).splitlines()
     assert lines[1] == "  input      : nx.DiGraph (structure only, weight='weight')"
     assert lines[2] == "  community  : leiden (directed modularity), random_state=0"
     with pytest.raises(UnsupportedGraphError) as info:
-        en.cluster(loans, method="label_propagation")
+        ipx.cluster(loans, method="label_propagation")
     assert str(info.value).splitlines() == [
         "method='label_propagation' does not support directed graphs.",
         "  Options:",
         "    - method='leiden', 'louvain' or 'greedy_modularity'  (native directed modularity)",
         "    - directed='symmetrize'  (merges i→j and j→i into one edge, weight = sum)",
     ]
-    res = en.cluster(loans, method="label_propagation", directed="symmetrize")
+    res = ipx.cluster(loans, method="label_propagation", directed="symmetrize")
     assert not res.graph.is_directed()
 
 
 def test_step2_multigraph() -> None:
-    M = en.datasets.load_library_agreements()
+    M = ipx.datasets.load_library_agreements()
     assert M.get_edge_data("B01", "B02") == {
         0: {"kind": "convenio", "weight": 2},
         1: {"kind": "proyecto", "weight": 1},
     }
-    res = en.cluster(M)
+    res = ipx.cluster(M)
     assert res.graph.edges["B01", "B02"] == {"weight": 3}
     assert "  input      : nx.MultiGraph → collapsed to nx.Graph (sum of weights)" in repr(res)

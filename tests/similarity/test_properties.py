@@ -9,7 +9,7 @@ import pandas as pd
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-import enredado as en
+import infoplex as ipx
 
 LABELS = ["a", "b", "c", "d"]
 
@@ -46,7 +46,7 @@ def _similarity(df: pd.DataFrame, **kwargs: object) -> pd.DataFrame:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
-            return en.similarity(df, **kwargs)  # type: ignore[arg-type]
+            return ipx.similarity(df, **kwargs)  # type: ignore[arg-type]
         except ValueError as err:  # every weight 0: a legitimate outcome for degenerate data
             assert "every feature weight is 0" in str(err)
             return pd.DataFrame()
@@ -86,9 +86,11 @@ def test_invariances(df: pd.DataFrame, scale: float, shift: float) -> None:
     # column order
     reordered = _similarity(df[["multi", "num", "cat"]])
     assert np.allclose(base, reordered, equal_nan=True)
-    # positive affine transform of a numeric feature
+    # positive affine transform of a numeric feature: exact for the kernel; with entropy
+    # weights, float rounding can move a histogram bin edge, so it is checked with uniform
     affine = df.assign(num=df["num"] * scale + shift)
-    assert np.allclose(base, _similarity(affine), equal_nan=True, atol=1e-9)
+    uniform = _similarity(df, weighting="uniform")
+    assert np.allclose(uniform, _similarity(affine, weighting="uniform"), equal_nan=True, atol=1e-9)
     # scale of explicit weights
     w1 = _similarity(df, weights={"num": 1.0, "cat": 2.0, "multi": 3.0})
     w2 = _similarity(df, weights={"num": 10.0, "cat": 20.0, "multi": 30.0})

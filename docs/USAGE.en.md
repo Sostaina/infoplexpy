@@ -1,4 +1,4 @@
-# Usage simulation — `enredado`
+# Usage simulation — `InfoplexPy`
 
 > English translation of [USAGE.md](USAGE.md). The Spanish version is the reference; if they differ, USAGE.md wins.
 
@@ -16,9 +16,9 @@ All examples can be run as-is, because the library ships **synthetic** example d
 import numpy as np
 import pandas as pd
 import networkx as nx
-import enredado as en
+import infoplex as ipx
 
-df = en.datasets.load_libraries()          # mixed table: numeric, categorical, multilabel, with NaN
+df = ipx.datasets.load_libraries()          # mixed table: numeric, categorical, multilabel, with NaN
 df.head(3)
 ```
 ```
@@ -31,17 +31,17 @@ B03   Envigado             NaN  publica     [internet, prestamo]
 ```python
 df.shape                                   # (48, 4)
 
-loans = en.datasets.load_library_loans()           # nx.DiGraph: loans B01 → B02 (weight = number of loans)
-M     = en.datasets.load_library_agreements()      # nx.MultiGraph: agreements and projects ('kind' attribute)
+loans = ipx.datasets.load_library_loans()           # nx.DiGraph: loans B01 → B02 (weight = number of loans)
+M     = ipx.datasets.load_library_agreements()      # nx.MultiGraph: agreements and projects ('kind' attribute)
 
-df, truth = en.datasets.load_libraries(return_truth=True)   # truth: the planted groups (the data is synthetic)
+df, truth = ipx.datasets.load_libraries(return_truth=True)   # truth: the planted groups (the data is synthetic)
 
 # Generator with the same column types, to try other sizes
-df_big, truth_big = en.datasets.make_libraries(n_samples=500, n_clusters=5,
+df_big, truth_big = ipx.datasets.make_libraries(n_samples=500, n_clusters=5,
                                                 missing_rate=0.1, random_state=1)
 ```
 
-> **Decided:** `en.datasets` with **synthetic** data. `load_*` always returns the same data (included in the package) and `make_*` is the generator. The same three datasets (table, directed graph, multigraph) cover every step of this document.
+> **Decided:** `ipx.datasets` with **synthetic** data. `load_*` always returns the same data (included in the package) and `make_*` is the generator. The same three datasets (table, directed graph, multigraph) cover every step of this document.
 
 ---
 
@@ -50,7 +50,7 @@ df_big, truth_big = en.datasets.make_libraries(n_samples=500, n_clusters=5,
 One line. There is no need to declare column types, missing values are handled automatically (pairwise Gower) and the threshold is chosen automatically.
 
 ```python
-res = en.cluster(df, random_state=0)
+res = ipx.cluster(df, random_state=0)
 res
 ```
 ```
@@ -108,7 +108,7 @@ nx.betweenness_centrality(res.graph, weight="distance")      # distance already 
 
 ```python
 G = nx.karate_club_graph()
-res = en.cluster(G, random_state=0)
+res = ipx.cluster(G, random_state=0)
 res
 ```
 ```
@@ -131,11 +131,11 @@ G.nodes[0]
 ### Directed graph (loans between libraries, B01 → B02)
 
 ```python
-loans = en.datasets.load_library_loans()
+loans = ipx.datasets.load_library_loans()
 loans.edges["B01", "B02"]
 # {'weight': 15}
 
-res = en.cluster(loans, random_state=0)
+res = ipx.cluster(loans, random_state=0)
 res
 ```
 ```
@@ -147,7 +147,7 @@ Clustering(n_nodes=48, n_clusters=5, modularity=0.37)
 If the method does not support directed graphs, **it is not silently symmetrized**:
 
 ```python
-en.cluster(loans, method="label_propagation")
+ipx.cluster(loans, method="label_propagation")
 ```
 ```
 UnsupportedGraphError: method='label_propagation' does not support directed graphs.
@@ -156,17 +156,17 @@ UnsupportedGraphError: method='label_propagation' does not support directed grap
     - directed='symmetrize'  (merges i→j and j→i into one edge, weight = sum)
 ```
 ```python
-en.cluster(loans, method="label_propagation", directed="symmetrize")   # works
+ipx.cluster(loans, method="label_propagation", directed="symmetrize")   # works
 ```
 
 ### MultiGraph / MultiDiGraph
 
 ```python
-M = en.datasets.load_library_agreements()
+M = ipx.datasets.load_library_agreements()
 M.get_edge_data("B01", "B02")
 # {0: {'kind': 'convenio', 'weight': 2}, 1: {'kind': 'proyecto', 'weight': 1}}
 
-res = en.cluster(M)
+res = ipx.cluster(M)
 res.graph.edges["B01", "B02"]
 # {'weight': 3}                      ← parallel edges collapsed by summing weights
 res
@@ -174,7 +174,7 @@ res
 #   input : nx.MultiGraph → collapsed to nx.Graph (sum of weights)
 ```
 
-> **Decided:** a single function, `en.cluster`, that dispatches on the input type. With a `DiGraph` and an unsupported method, an error with a suggestion is raised. `res.graph` is a copy; to write into the user's graph there is `res.annotate(G)`.
+> **Decided:** a single function, `ipx.cluster`, that dispatches on the input type. With a `DiGraph` and an unsupported method, an error with a suggestion is raised. `res.graph` is a copy; to write into the user's graph there is `res.annotate(G)`.
 
 ---
 
@@ -183,15 +183,15 @@ res
 A square DataFrame can be a table or a similarity, and a numpy matrix can be of *features*, of similarity or of distance. **The matrix is always declared** with a keyword:
 
 ```python
-S = en.similarity(df).to_numpy()               # any (48, 48) matrix in [0, 1] works
-res = en.cluster(similarity=S)                 # nodes 0..n-1
-res = en.cluster(similarity=S, nodes=df.index) # named nodes
+S = ipx.similarity(df).to_numpy()               # any (48, 48) matrix in [0, 1] works
+res = ipx.cluster(similarity=S)                 # nodes 0..n-1
+res = ipx.cluster(similarity=S, nodes=df.index) # named nodes
 
 S_df = pd.DataFrame(S, index=df.index, columns=df.index)
-res = en.cluster(similarity=S_df)              # names from the index
+res = ipx.cluster(similarity=S_df)              # names from the index
 
 dist = 14.2 * (1 - S)                          # any distance matrix ≥ 0
-res = en.cluster(distance=dist, nodes=df.index)   # distance → similarity
+res = ipx.cluster(distance=dist, nodes=df.index)   # distance → similarity
 res
 ```
 ```
@@ -204,18 +204,18 @@ Clustering(n_nodes=48, n_clusters=3, modularity=0.39)
 The distance → similarity conversion can be configured:
 
 ```python
-en.cluster(distance=dist)                                   # 'linear': 1 - D/max(D)  (default)
-en.cluster(distance=dist, to_similarity="inverse")          # 1 / (1 + D)
-en.cluster(distance=dist, to_similarity="gaussian")         # exp(-D² / 2σ²), σ = median of D
-en.cluster(distance=dist, to_similarity="gaussian", sigma=0.5)
-en.cluster(distance=dist, to_similarity=lambda d: np.exp(-d))   # custom callable, must return [0, 1]
+ipx.cluster(distance=dist)                                   # 'linear': 1 - D/max(D)  (default)
+ipx.cluster(distance=dist, to_similarity="inverse")          # 1 / (1 + D)
+ipx.cluster(distance=dist, to_similarity="gaussian")         # exp(-D² / 2σ²), σ = median of D
+ipx.cluster(distance=dist, to_similarity="gaussian", sigma=0.5)
+ipx.cluster(distance=dist, to_similarity=lambda d: np.exp(-d))   # custom callable, must return [0, 1]
 ```
 
 An asymmetric matrix produces a directed graph:
 
 ```python
 S_asym = np.triu(S) + 0.5 * np.tril(S, -1)                # any matrix with S[i,j] ≠ S[j,i]
-res = en.cluster(similarity=S_asym, nodes=df.index)
+res = ipx.cluster(similarity=S_asym, nodes=df.index)
 # graph : threshold=0.60 (auto), 241 edges, directed=True
 # community : leiden (directed modularity)
 ```
@@ -223,23 +223,23 @@ res = en.cluster(similarity=S_asym, nodes=df.index)
 Clear errors instead of strange results:
 
 ```python
-en.cluster(S)
+ipx.cluster(S)
 ```
 ```
-TypeError: en.cluster() got a numpy array as positional input, which is ambiguous.
-  If it is a similarity matrix:  en.cluster(similarity=S)
-  If it is a distance matrix:    en.cluster(distance=S)
-  If it is a feature table:      en.cluster(pd.DataFrame(S, columns=[...]))
+TypeError: ipx.cluster() got a numpy array as positional input, which is ambiguous.
+  If it is a similarity matrix:  ipx.cluster(similarity=S)
+  If it is a distance matrix:    ipx.cluster(distance=S)
+  If it is a feature table:      ipx.cluster(pd.DataFrame(S, columns=[...]))
 ```
 ```python
-en.cluster(similarity=dist)
+ipx.cluster(similarity=dist)
 ```
 ```
 ValueError: similarity matrix has values outside [0, 1] (max=14.2).
-  Did you mean en.cluster(distance=...)?
+  Did you mean ipx.cluster(distance=...)?
 ```
 ```python
-en.cluster(similarity=S, nodes=df.index[:40])
+ipx.cluster(similarity=S, nodes=df.index[:40])
 ```
 ```
 ValueError: similarity is 48×48 but 40 nodes were given.
@@ -251,11 +251,11 @@ ValueError: similarity is 48×48 but 40 nodes were given.
 
 ## Step 4 — "I want to see and control the intermediate steps"
 
-`en.cluster(df)` does **table → similarity → graph → communities**. Each intermediate step is a standard object (DataFrame, `nx.Graph`), so you can enter or leave at any point.
+`ipx.cluster(df)` does **table → similarity → graph → communities**. Each intermediate step is a standard object (DataFrame, `nx.Graph`), so you can enter or leave at any point.
 
 ```python
 # 1) Similarity: labeled square DataFrame
-S = en.similarity(df, metric="gower", weighting="inverse_similarity_entropy")
+S = ipx.similarity(df, metric="gower", weighting="inverse_similarity_entropy")
 S.iloc[:3, :3]
 ```
 ```
@@ -266,36 +266,36 @@ B02    0.41   1.00   0.37
 B03    0.83   0.37   1.00
 ```
 ```python
-S.attrs["enredado"]["weights"]      # learned weights (see Step 6)
+S.attrs["infoplex"]["weights"]      # learned weights (see Step 6)
 ```
 ```python
 # 2) Graph: a normal nx.Graph / nx.DiGraph
-G = en.graph(similarity=S, threshold=0.7)            # Graph
-G = en.graph(similarity=S, knn=5)                    # DiGraph (i → its 5 most similar)
-G = en.graph(similarity=S, knn=5, mutual=True)       # Graph (mutual kNN)
-G = en.graph(distance=dist, threshold=0.5, to_similarity="gaussian")
+G = ipx.graph(similarity=S, threshold=0.7)            # Graph
+G = ipx.graph(similarity=S, knn=5)                    # DiGraph (i → its 5 most similar)
+G = ipx.graph(similarity=S, knn=5, mutual=True)       # Graph (mutual kNN)
+G = ipx.graph(distance=dist, threshold=0.5, to_similarity="gaussian")
 # All 48 nodes are always present, even isolated ones.
 
 # Here you can use networkx freely
 G = nx.k_core(G, 2)
 
 # 3) Communities
-res = en.cluster(G, method="louvain", resolution=1.2, random_state=0)
+res = ipx.cluster(G, method="louvain", resolution=1.2, random_state=0)
 ```
 
 The same parameters work **flat** in the shortcut:
 
 ```python
-res = en.cluster(df,
-                 metric="gower", weighting="inverse_similarity_entropy",   # → en.similarity
-                 knn=5,                                                    # → en.graph
+res = ipx.cluster(df,
+                 metric="gower", weighting="inverse_similarity_entropy",   # → ipx.similarity
+                 knn=5,                                                    # → ipx.graph
                  method="leiden", random_state=0)                          # → communities
 ```
 
 A parameter that does not apply to the input is an error, not ignored:
 
 ```python
-en.cluster(G, weighting="uniform")
+ipx.cluster(G, weighting="uniform")
 ```
 ```
 TypeError: weighting= only applies to tabular input (DataFrame, or graph with attributes=).
@@ -304,7 +304,7 @@ TypeError: weighting= only applies to tabular input (DataFrame, or graph with at
 ### Automatic threshold: why it chose 0.62
 
 ```python
-res = en.cluster(df, random_state=0)     # threshold='auto' by default
+res = ipx.cluster(df, random_state=0)     # threshold='auto' by default
 res.threshold                            # 0.62
 res.scan
 ```
@@ -323,7 +323,7 @@ Note that the **raw** modularity is highest at 0.88, where the graph is almost a
 res.scan.plot(x="threshold", y=["modularity", "null_mean", "delta_q"])
 ```
 
-> **Decided:** `en.similarity(data, metric=...)` returns a labeled DataFrame, with the metadata in `S.attrs["enredado"]`. Then come `en.graph(...)` and `en.cluster(...)`. The shortcut's parameters are flat; `metric=` is the similarity and `method=` the community detector.
+> **Decided:** `ipx.similarity(data, metric=...)` returns a labeled DataFrame, with the metadata in `S.attrs["infoplex"]`. Then come `ipx.graph(...)` and `ipx.cluster(...)`. The shortcut's parameters are flat; `metric=` is the similarity and `method=` the community detector.
 
 ---
 
@@ -337,8 +337,8 @@ nx.set_node_attributes(G, df.to_dict("index"))           # node attributes, the 
 G.nodes["B01"]
 # {'municipio': 'Medellín', 'usuarios_mes': 1200, 'tipo': 'publica', 'servicios': ['internet', 'prestamo', 'talleres']}
 
-S  = en.similarity(G, attributes=["municipio", "usuarios_mes", "servicios"])  # reads G.nodes[n]
-df = en.node_table(G)                       # DataFrame: index = nodes, columns = attributes
+S  = ipx.similarity(G, attributes=["municipio", "usuarios_mes", "servicios"])  # reads G.nodes[n]
+df = ipx.node_table(G)                       # DataFrame: index = nodes, columns = attributes
 ```
 
 Clustering a graph with attributes requires saying **how** structure and attributes are combined:
@@ -346,12 +346,12 @@ Clustering a graph with attributes requires saying **how** structure and attribu
 ```python
 cols = ["municipio", "usuarios_mes", "servicios"]
 
-en.cluster(G, attributes=cols, how="reweight")  # connected AND similar: w'(i,j) = w(i,j) · S(i,j), only edges of G
-en.cluster(G, attributes=cols, how="combine")   # connected OR similar: aggregated multiplex {structure, attributes}
-en.cluster(G, attributes=cols, how="replace")   # attributes only: ignores the edges of G
+ipx.cluster(G, attributes=cols, how="reweight")  # connected AND similar: w'(i,j) = w(i,j) · S(i,j), only edges of G
+ipx.cluster(G, attributes=cols, how="combine")   # connected OR similar: aggregated multiplex {structure, attributes}
+ipx.cluster(G, attributes=cols, how="replace")   # attributes only: ignores the edges of G
 ```
 ```python
-en.cluster(G, attributes=cols)
+ipx.cluster(G, attributes=cols)
 ```
 ```
 TypeError: attributes= requires how= to say how structure and attributes combine:
@@ -365,14 +365,14 @@ TypeError: attributes= requires how= to say how structure and attributes combine
 It is a container of graphs over the same nodes; it does not know where each layer came from.
 
 ```python
-mx = en.Multiplex(nodes=df.index)
+mx = ipx.Multiplex(nodes=df.index)
 
 mx["prestamos"] = loans                                                            # external DiGraph
-mx["perfil"]    = en.graph(similarity=en.similarity(df[["municipio", "tipo"]]), threshold=0.7)
-mx["servicios"] = en.graph(similarity=en.similarity(df[["servicios"]]), knn=5)
+mx["perfil"]    = ipx.graph(similarity=ipx.similarity(df[["municipio", "tipo"]]), threshold=0.7)
+mx["servicios"] = ipx.graph(similarity=ipx.similarity(df[["servicios"]]), knn=5)
 mx.add_layer("convenios", M, missing_nodes="error")                                # with options
 
-en.Multiplex({"prestamos": loans, "convenios": M})     # also from a dict
+ipx.Multiplex({"prestamos": loans, "convenios": M})     # also from a dict
 
 mx
 ```
@@ -396,8 +396,8 @@ G_all = mx.aggregate("sum", layer_weights={"prestamos": 2, "perfil": 1})
 # layer_weights then decides how much each layer weighs.
 mx.aggregate("sum", normalize=None)          # without normalizing: raw weights
 
-res = en.cluster(mx, random_state=0)                                     # aggregate='sum'
-res = en.cluster(mx, aggregate="mean", layer_weights={"prestamos": 2})
+res = ipx.cluster(mx, random_state=0)                                     # aggregate='sum'
+res = ipx.cluster(mx, aggregate="mean", layer_weights={"prestamos": 2})
 res
 ```
 ```
@@ -406,7 +406,7 @@ Clustering(n_nodes=48, n_clusters=4, modularity=0.36)
   community  : leiden (directed modularity), random_state=0
 ```
 
-> **Decided:** `attributes=` requires `how=` (`reweight` | `combine` | `replace`). The multiplex works like a dictionary and also has `add_layer(...)` to pass options. `en.cluster(mx)` aggregates the layers on its own, with `aggregate='sum'` by default.
+> **Decided:** `attributes=` requires `how=` (`reweight` | `combine` | `replace`). The multiplex works like a dictionary and also has `add_layer(...)` to pass options. `ipx.cluster(mx)` aggregates the layers on its own, with `aggregate='sum'` by default.
 
 ---
 
@@ -417,7 +417,7 @@ All entropy and information is reported in **bits**.
 ### Weights
 
 ```python
-res = en.cluster(df, random_state=0)
+res = ipx.cluster(df, random_state=0)
 res.weights
 ```
 ```
@@ -453,9 +453,9 @@ How to read it: the clusters are strongly determined by `servicios` and `tipo`. 
 ## Step 7 — Reproducibility and integration
 
 ```python
-en.cluster(df, random_state=0).labels.equals(en.cluster(df, random_state=0).labels)   # True
+ipx.cluster(df, random_state=0).labels.equals(ipx.cluster(df, random_state=0).labels)   # True
 
-en.cluster(df)
+ipx.cluster(df)
 # Clustering(...)
 #   community : leiden, random_state=None (not reproducible)
 
@@ -469,49 +469,49 @@ res.labels.value_counts()       # canonical labels: 0 = largest cluster
 scikit-learn, without sklearn being a dependency:
 
 ```python
-from enredado.sklearn import EntropyGowerClustering
+from infoplex.sklearn import EntropyGowerClustering
 
-model = EntropyGowerClustering(knn=5, random_state=0)   # same flat parameters as en.cluster
+model = EntropyGowerClustering(knn=5, random_state=0)   # same flat parameters as ipx.cluster
 labels = model.fit_predict(df)
 model.result_                                           # the same Clustering object
 ```
 
-> **Decided:** `random_state=None` by default, flagged in the `repr`. Labels are canonical. The `enredado.sklearn` wrapper goes in v0.1 without a hard dependency on sklearn.
+> **Decided:** `random_state=None` by default, flagged in the `repr`. Labels are canonical. The `infoplex.sklearn` wrapper goes in v0.1 without a hard dependency on sklearn.
 
 ---
 
 ## API summary
 
 ```python
-import enredado as en
+import infoplex as ipx
 
 # Example data (synthetic)
-df = en.datasets.load_libraries()                # + return_truth=True
-loans = en.datasets.load_library_loans()         # nx.DiGraph
-M = en.datasets.load_library_agreements()        # nx.MultiGraph
-df, truth = en.datasets.make_libraries(n_samples=500, random_state=1)
+df = ipx.datasets.load_libraries()                # + return_truth=True
+loans = ipx.datasets.load_library_loans()         # nx.DiGraph
+M = ipx.datasets.load_library_agreements()        # nx.MultiGraph
+df, truth = ipx.datasets.make_libraries(n_samples=500, random_state=1)
 
 # Input: table, graph, matrix or multiplex, with the same function
-en.cluster(df)
-en.cluster(G)                                   # Graph / DiGraph / MultiGraph / MultiDiGraph
-en.cluster(similarity=S, nodes=...)
-en.cluster(distance=dist, to_similarity="gaussian")
-en.cluster(G, attributes=cols, how="reweight" | "combine" | "replace")
-en.cluster(mx, aggregate="sum", layer_weights={...})
+ipx.cluster(df)
+ipx.cluster(G)                                   # Graph / DiGraph / MultiGraph / MultiDiGraph
+ipx.cluster(similarity=S, nodes=...)
+ipx.cluster(distance=dist, to_similarity="gaussian")
+ipx.cluster(G, attributes=cols, how="reweight" | "combine" | "replace")
+ipx.cluster(mx, aggregate="sum", layer_weights={...})
 
 # Intermediate steps: standard objects
-S  = en.similarity(df, metric="gower")          # labeled DataFrame
-S  = en.similarity(G, attributes=cols)
-G  = en.graph(similarity=S, threshold=0.7)      # or knn=5, mutual=True
-df = en.node_table(G)
+S  = ipx.similarity(df, metric="gower")          # labeled DataFrame
+S  = ipx.similarity(G, attributes=cols)
+G  = ipx.graph(similarity=S, threshold=0.7)      # or knn=5, mutual=True
+df = ipx.node_table(G)
 
 # Multiplex
-mx = en.Multiplex(nodes=...) ; mx["capa"] = G ; mx.add_layer("capa", G, ...) ; mx.aggregate("sum")
+mx = ipx.Multiplex(nodes=...) ; mx["capa"] = G ; mx.add_layer("capa", G, ...) ; mx.aggregate("sum")
 
 # Result
 res.labels  res.communities  res.n_clusters  res.modularity  res.graph
 res.threshold  res.scan  res.weights  res.explain(df)  res.annotate(G)
 
 # Ecosystem
-from enredado.sklearn import EntropyGowerClustering
+from infoplex.sklearn import EntropyGowerClustering
 ```

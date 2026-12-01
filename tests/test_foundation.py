@@ -5,13 +5,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-import enredado
-from enredado import _validation as v
-from enredado import exceptions as ex
+import infoplex
+from infoplex import _validation as v
+from infoplex import exceptions as ex
 
 
 def test_version() -> None:
-    assert enredado.__version__
+    assert infoplex.__version__
 
 
 @pytest.mark.parametrize(
@@ -94,9 +94,9 @@ def test_networkx_and_python_floor() -> None:  # R7
 def test_same_provisional_weighting_default_everywhere() -> None:  # R8
     import inspect
 
-    from enredado.sklearn import EntropyGowerClustering
+    from infoplex.sklearn import EntropyGowerClustering
 
     expected = "inverse_similarity_entropy"
-    assert inspect.signature(enredado.similarity).parameters["weighting"].default == expected
-    assert inspect.signature(enredado.cluster).parameters["weighting"].default == expected
+    assert inspect.signature(infoplex.similarity).parameters["weighting"].default == expected
+    assert inspect.signature(infoplex.cluster).parameters["weighting"].default == expected
     assert EntropyGowerClustering().get_params()["weighting"] == expected

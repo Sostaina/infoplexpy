@@ -12,13 +12,13 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-from enredado.datasets._generate import make_libraries
+from infoplex.datasets._generate import make_libraries
 
 __all__ = ["load_libraries", "load_library_agreements", "load_library_loans", "make_libraries"]
 
 
 def _read(name: str) -> pd.DataFrame:
-    with files("enredado.datasets").joinpath("data", name).open("r", encoding="utf-8") as f:
+    with files("infoplex.datasets").joinpath("data", name).open("r", encoding="utf-8") as f:
         return pd.read_csv(f, keep_default_na=False, na_values=[""])
 
 

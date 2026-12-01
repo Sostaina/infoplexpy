@@ -5,8 +5,8 @@ import math
 import numpy as np
 import pytest
 
-from enredado.information import discrete_entropy, histogram_entropy
-from enredado.information.entropy import histogram_edges
+from infoplex.information import discrete_entropy, histogram_entropy
+from infoplex.information.entropy import histogram_edges
 
 
 @pytest.mark.parametrize("k", [2, 4, 8])

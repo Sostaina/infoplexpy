@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "enredado"
+SRC = Path(__file__).resolve().parents[1] / "src" / "infoplex"
 
 
 def _module_name(path: Path) -> str:
@@ -45,27 +45,27 @@ MODULES = {_module_name(p): p for p in SRC.rglob("*.py")}
 
 # (module prefix, forbidden import prefixes)
 RULES: list[tuple[str, tuple[str, ...]]] = [
-    ("enredado.information", ("pandas", "networkx", "enredado._", "enredado.multiplex")),
-    ("enredado._similarity", ("networkx", "enredado._graphs", "enredado._community")),
-    ("enredado._community", ("enredado._similarity", "enredado._api", "enredado.multiplex")),
+    ("infoplex.information", ("pandas", "networkx", "infoplex._", "infoplex.multiplex")),
+    ("infoplex._similarity", ("networkx", "infoplex._graphs", "infoplex._community")),
+    ("infoplex._community", ("infoplex._similarity", "infoplex._api", "infoplex.multiplex")),
     # _graphs may use only the distance → similarity conversion ([DECISIÓN] SPEC §5.2).
     (
-        "enredado._graphs",
+        "infoplex._graphs",
         (
-            "enredado._similarity.api",
-            "enredado._similarity.gower",
-            "enredado._similarity.weighting",
-            "enredado._similarity.kernels",
-            "enredado._similarity.types",
-            "enredado._api",
-            "enredado._community",
+            "infoplex._similarity.api",
+            "infoplex._similarity.gower",
+            "infoplex._similarity.weighting",
+            "infoplex._similarity.kernels",
+            "infoplex._similarity.types",
+            "infoplex._api",
+            "infoplex._community",
         ),
     ),
-    ("enredado._graphs.utils", ("enredado._similarity",)),
-    ("enredado.multiplex", ("enredado._similarity", "enredado._api")),
-    ("enredado.sklearn", ("sklearn",)),
-    ("enredado.viz", ("enredado._similarity", "enredado._api", "enredado._community")),
-    ("enredado.datasets", ("enredado._", "enredado.multiplex", "enredado.information")),
+    ("infoplex._graphs.utils", ("infoplex._similarity",)),
+    ("infoplex.multiplex", ("infoplex._similarity", "infoplex._api")),
+    ("infoplex.sklearn", ("sklearn",)),
+    ("infoplex.viz", ("infoplex._similarity", "infoplex._api", "infoplex._community")),
+    ("infoplex.datasets", ("infoplex._", "infoplex.multiplex", "infoplex.information")),
 ]
 
 
@@ -86,12 +86,12 @@ def test_dependency_rules(prefix: str, forbidden: tuple[str, ...]) -> None:
 
 def test_nothing_imports_datasets() -> None:
     for module, path in MODULES.items():
-        if module.startswith("enredado.datasets"):
+        if module.startswith("infoplex.datasets"):
             continue
         imported = _imports(path)
         assert not any(
-            _matches(n, "enredado.datasets") for n in imported if module != "enredado"
-        ), f"{module} imports enredado.datasets"
+            _matches(n, "infoplex.datasets") for n in imported if module != "infoplex"
+        ), f"{module} imports infoplex.datasets"
 
 
 def test_no_print_in_library() -> None:
@@ -102,7 +102,7 @@ def test_no_print_in_library() -> None:
             for n in ast.walk(tree)
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "print"
         ]
-        assert not calls, f"{module} calls print(); use the 'enredado' logger"
+        assert not calls, f"{module} calls print(); use the 'infoplex' logger"
 
 
 def _loaded_after(statement: str) -> set[str]:
@@ -114,15 +114,15 @@ def _loaded_after(statement: str) -> set[str]:
 
 
 def test_import_does_not_load_heavy_optional_modules() -> None:
-    loaded = _loaded_after("import enredado")
+    loaded = _loaded_after("import infoplex")
     assert "matplotlib" not in loaded
     assert "sklearn" not in loaded
 
 
 def _transitive_imports(root: str) -> dict[str, set[str]]:
-    """Imports of ``root`` and of every enredado module it reaches.
+    """Imports of ``root`` and of every infoplex module it reaches.
 
-    Importing a subpackage runs ``enredado/__init__``, which loads the whole
+    Importing a subpackage runs ``infoplex/__init__``, which loads the whole
     library, so "does not load X in a clean process" (SPEC §12.4) is checked on
     the import graph instead ([DECISIÓN] SPEC §12.4).
     """
@@ -140,8 +140,8 @@ def _transitive_imports(root: str) -> dict[str, set[str]]:
 @pytest.mark.parametrize(
     ("root", "forbidden"),
     [
-        ("enredado.information", ("pandas", "networkx")),
-        ("enredado.multiplex", ("enredado._similarity",)),
+        ("infoplex.information", ("pandas", "networkx")),
+        ("infoplex.multiplex", ("infoplex._similarity",)),
     ],
 )
 def test_transitive_rules(root: str, forbidden: tuple[str, ...]) -> None:
@@ -154,9 +154,9 @@ def test_transitive_rules(root: str, forbidden: tuple[str, ...]) -> None:
 
 
 def test_graph_is_a_function() -> None:
-    import enredado
+    import infoplex
 
-    if not hasattr(enredado, "graph"):
-        pytest.skip("enredado.graph not implemented yet")
-    assert callable(enredado.graph)
-    assert not isinstance(enredado.graph, type(enredado))
+    if not hasattr(infoplex, "graph"):
+        pytest.skip("infoplex.graph not implemented yet")
+    assert callable(infoplex.graph)
+    assert not isinstance(infoplex.graph, type(infoplex))

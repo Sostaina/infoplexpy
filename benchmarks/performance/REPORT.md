@@ -1,4 +1,4 @@
-# Benchmark de rendimiento — `en.cluster` (SPEC §11)
+# Benchmark de rendimiento — `ipx.cluster` (SPEC §11)
 
 > Script: `benchmarks/performance/run.py`. Fecha: 2026-11-30. Máquina de desarrollo (Windows 11, Python 3.12, networkx 3.7).
 > Los tiempos incluyen `tracemalloc`, que los infla ~2×. Sirven para ver la escala, no como cifra absoluta.

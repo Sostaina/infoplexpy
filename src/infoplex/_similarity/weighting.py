@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from enredado._similarity.kernels import Encoded
-from enredado._similarity.types import FeatureType
-from enredado._validation import format_options
-from enredado.information import discrete_entropy, histogram_entropy
+from infoplex._similarity.kernels import Encoded
+from infoplex._similarity.types import FeatureType
+from infoplex._validation import format_options
+from infoplex.information import discrete_entropy, histogram_entropy
 
 __all__ = [
     "WEIGHTINGS",

@@ -1,4 +1,4 @@
-"""Node attributes as a table (``en.node_table``, SPEC §7.6)."""
+"""Node attributes as a table (``ipx.node_table``, SPEC §7.6)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-from enredado._validation import format_options
+from infoplex._validation import format_options
 
 __all__ = ["node_table"]
 

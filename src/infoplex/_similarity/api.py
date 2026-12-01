@@ -9,10 +9,10 @@ import numpy as np
 import pandas as pd
 from numpy.typing import DTypeLike
 
-from enredado._similarity.gower import Missing, check_missing, gower
-from enredado._similarity.kernels import MultilabelMetric
-from enredado._similarity.types import infer_feature_types
-from enredado._validation import check_option, format_options
+from infoplex._similarity.gower import Missing, check_missing, gower
+from infoplex._similarity.kernels import MultilabelMetric
+from infoplex._similarity.types import infer_feature_types
+from infoplex._validation import check_option, format_options
 
 __all__ = ["DEFAULT_WEIGHTING", "select_attributes", "similarity_table"]
 
@@ -87,5 +87,5 @@ def similarity_table(
         "feature_types": {k: v.value for k, v in types.items()},
         "multilabel_metric": multilabel_metric,
     }
-    out.attrs["enredado"] = meta
+    out.attrs["infoplex"] = meta
     return out

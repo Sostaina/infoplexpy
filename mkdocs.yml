@@ -1,6 +1,6 @@
 # Sitio de documentación (ROADMAP F6). La documentación de usuario va en español (manda)
 # y en inglés (Q4); los documentos de diseño quedan fuera del sitio.
-site_name: enredado
+site_name: InfoplexPy
 site_description: Machine learning on graphs with information theory
 docs_dir: docs
 theme:

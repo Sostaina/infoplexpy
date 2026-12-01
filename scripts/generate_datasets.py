@@ -1,4 +1,4 @@
-"""Regenerate the CSV files of enredado.datasets (SPEC §7.14).
+"""Regenerate the CSV files of infoplex.datasets (SPEC §7.14).
 
 Regenerating is manual and deliberate: the CSV files are versioned so that the
 data do not depend on the numpy random stream of each version.
@@ -13,14 +13,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from enredado.datasets._generate import (
+from infoplex.datasets._generate import (
     make_libraries,
     make_library_agreements,
     make_library_loans,
 )
 
 SEED = 20261130
-OUT = Path(__file__).resolve().parents[1] / "src" / "enredado" / "datasets" / "data"
+OUT = Path(__file__).resolve().parents[1] / "src" / "infoplex" / "datasets" / "data"
 
 
 def _services(value: object) -> object:

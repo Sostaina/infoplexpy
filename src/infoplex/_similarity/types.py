@@ -9,8 +9,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from enredado._validation import check_unknown_keys, format_options
-from enredado.exceptions import FeatureTypeError
+from infoplex._validation import check_unknown_keys, format_options
+from infoplex.exceptions import FeatureTypeError
 
 __all__ = [
     "FeatureType",

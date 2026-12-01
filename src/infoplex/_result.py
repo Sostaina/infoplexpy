@@ -1,4 +1,4 @@
-"""The result of ``en.cluster`` (U1, SPEC §7.2) and its explanation (SPEC §7.8)."""
+"""The result of ``ipx.cluster`` (U1, SPEC §7.2) and its explanation (SPEC §7.8)."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from enredado._graphs.attributes import node_table
-from enredado._similarity.kernels import encode
-from enredado._similarity.types import FeatureType, infer_feature_types
-from enredado.information import adjusted_mutual_information, mutual_information
-from enredado.information.entropy import histogram_edges
+from infoplex._graphs.attributes import node_table
+from infoplex._similarity.kernels import encode
+from infoplex._similarity.types import FeatureType, infer_feature_types
+from infoplex.information import adjusted_mutual_information, mutual_information
+from infoplex.information.entropy import histogram_edges
 
 __all__ = ["Clustering", "explain"]
 
@@ -26,7 +26,7 @@ EXPLAIN_COLUMNS = ["mutual_info_bits", "normalized", "adjusted", "top_value_by_c
 
 @dataclass(frozen=True, repr=False, eq=False)
 class Clustering:
-    """Result of :func:`enredado.cluster`.
+    """Result of :func:`infoplex.cluster`.
 
     Attributes
     ----------

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from sklearn.metrics import adjusted_mutual_info_score, mutual_info_score
 
-from enredado.information import (
+from infoplex.information import (
     adjusted_mutual_information,
     discrete_entropy,
     mutual_information,

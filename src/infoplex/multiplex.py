@@ -12,8 +12,8 @@ from typing import Literal
 
 import networkx as nx
 
-from enredado._graphs.utils import check_weights, collapse_multigraph
-from enredado._validation import check_option, format_options
+from infoplex._graphs.utils import check_weights, collapse_multigraph
+from infoplex._validation import check_option, format_options
 
 __all__ = ["Multiplex"]
 
@@ -35,8 +35,8 @@ class Multiplex(MutableMapping[str, nx.Graph]):
     Examples
     --------
     >>> import networkx as nx
-    >>> import enredado as en
-    >>> mx = en.Multiplex({"a": nx.path_graph(3)})
+    >>> import infoplex as ipx
+    >>> mx = ipx.Multiplex({"a": nx.path_graph(3)})
     >>> mx["b"] = nx.DiGraph([(0, 2)])
     >>> mx.aggregate("sum").number_of_edges()
     5

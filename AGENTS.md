@@ -6,9 +6,9 @@ Instrucciones para cualquier agente (humano o IA) que trabaje en este repositori
 
 Biblioteca de Python de **machine learning sobre grafos con teoría de la información**, construida sobre networkx y pandas. Primer algoritmo: clustering por similitud de Gower ponderada por entropía.
 
-- **Nombre:** `enredado` es el nombre de trabajo (alias `en`). El definitivo sigue abierto (Q1) y se decide antes de publicar.
+- **Nombre:** `InfoplexPy` es el nombre del proyecto (`pip install infoplexpy`, `import infoplex as ipx`). Decidido por el PO (Q1).
 - **Estado:** en implementación (ver el avance en `docs/ROADMAP.md`). `sandbox/` contiene el prototipo original.
-- **Gestor:** `uv`. **Python:** ≥ 3.12. **Licencia:** BSD-3-Clause, titular "The enredado developers".
+- **Gestor:** `uv`. **Python:** ≥ 3.12. **Licencia:** BSD-3-Clause, titular "The InfoplexPy developers".
 - **Git:** se trabaja en la rama `dev`. Todavía no hay remoto (la cuenta de GitHub está pendiente).
 
 ## La documentación es el artefacto principal
@@ -50,7 +50,7 @@ En este proyecto la documentación **no acompaña al código: lo dirige**. El c�
      - credenciales, tokens, archivos `.env`;
      - rutas locales de la máquina (`C:\Users\…`, `/home/…`);
      - correos o nombres de personas, salvo los autores citados en `RESEARCH.md` y los nombres que el PO haya autorizado.
-   - Los datos de ejemplo son **sólo sintéticos** (`en.datasets`). Los experimentos con datos reales se corren fuera del repositorio; al repositorio entran sólo resultados agregados (métricas), sin identificadores.
+   - Los datos de ejemplo son **sólo sintéticos** (`ipx.datasets`). Los experimentos con datos reales se corren fuera del repositorio; al repositorio entran sólo resultados agregados (métricas), sin identificadores.
    - **Verificación obligatoria antes de cada commit:**
      - revisar el diff completo (`git diff --cached`) buscando lo anterior;
      - desde F0, además: `uv run pre-commit run --all-files` (incluye gitleaks) y `uv run pytest tests/test_privacy.py` (SPEC §12.4).
@@ -85,9 +85,9 @@ uv run --group docs mkdocs build                # sitio de documentación de usu
 
 Resumen; el detalle está en la SPEC.
 
-- Layout `src/`. La API pública son funciones en la raíz (`en.cluster`, `en.similarity`, `en.graph`, `en.node_table`) más `Clustering`, `Multiplex` y el módulo `en.datasets`. Los subpaquetes internos llevan `_` (SPEC §5.1).
+- Layout `src/`. La API pública son funciones en la raíz (`ipx.cluster`, `ipx.similarity`, `ipx.graph`, `ipx.node_table`) más `Clustering`, `Multiplex` y el módulo `ipx.datasets`. Los subpaquetes internos llevan `_` (SPEC §5.1).
 - Respetar las reglas de dependencia de la SPEC §5.2; `tests/test_architecture.py` las verifica.
-- Nunca mutar las entradas del usuario. Nunca usar `print` (usar el logger `"enredado"`).
+- Nunca mutar las entradas del usuario. Nunca usar `print` (usar el logger `"infoplex"`).
 - Los errores dicen qué pasó, qué valor llegó y **cómo resolverlo** (formato de `USAGE.md`).
 - Entropía e información en **bits**.
 - Idioma (Q4, cerrada):
@@ -106,7 +106,7 @@ Usar siempre el término de la derecha en identificadores, parámetros, docstrin
 |---|---|---|
 | similitud | `similarity` | Valores en [0, 1]; mayor = más parecido |
 | distancia | `distance` | ≥ 0; se convierte con `to_similarity` |
-| peso (de arista) | `weight` | Atributo de arista; en grafos de enredado es una similitud |
+| peso (de arista) | `weight` | Atributo de arista; en grafos de InfoplexPy es una similitud |
 | peso (de variable) | `weights` / `weighting` | `weights` = valores explícitos; `weighting` = estrategia |
 | variable / columna | `feature` / `column` | `feature` en la API (`feature_types`), `column` al hablar del DataFrame |
 | tipo de variable | `FeatureType` | `numeric`, `categorical`, `multilabel` |
@@ -145,7 +145,6 @@ Cuando el PO no está presente, se aplican todas las reglas anteriores y además
    Las ambigüedades menores se resuelven con `[DECISIÓN]` y se agregan a la lista "Para revisar por el PO" del ROADMAP.
 3. **Lo que sólo decide el PO.** El agente no cierra estas preguntas aunque tenga el resultado:
    - Q2, Q10 y Q11: el agente corre el benchmark, escribe el `REPORT.md` y propone el R10 como `[PROPUESTA]`, pero no cambia los defaults;
-   - el nombre (Q1);
    - el remoto de GitHub.
 4. **Prohibido en autonomía:**
    - `git push`, agregar remotos, reescribir el historial, publicar en PyPI;

@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 from sklearn.metrics import adjusted_mutual_info_score, mutual_info_score
 
-import enredado as en
+import infoplex as ipx
 from tests.conftest import FAST, sbm_table
 
 
@@ -21,11 +21,11 @@ def table() -> pd.DataFrame:
 
 
 @pytest.fixture(scope="module")
-def res(table: pd.DataFrame) -> en.Clustering:
-    return en.cluster(table, weighting="uniform", **FAST, random_state=0)
+def res(table: pd.DataFrame) -> ipx.Clustering:
+    return ipx.cluster(table, weighting="uniform", **FAST, random_state=0)
 
 
-def test_labels(res: en.Clustering, table: pd.DataFrame) -> None:  # U1, U18
+def test_labels(res: ipx.Clustering, table: pd.DataFrame) -> None:  # U1, U18
     assert res.labels.name == "community"
     assert res.labels.dtype == np.int64
     assert res.labels.index.equals(table.index)
@@ -36,20 +36,20 @@ def test_labels(res: en.Clustering, table: pd.DataFrame) -> None:  # U1, U18
         assert set(res.labels[res.labels == k].index) == community
 
 
-def test_graph_carries_community(res: en.Clustering) -> None:  # U2
+def test_graph_carries_community(res: ipx.Clustering) -> None:  # U2
     for node, data in res.graph.nodes(data=True):
         assert data["community"] == res.labels[node]
     _, _, edge = next(iter(res.graph.edges(data=True)))
     assert edge["distance"] == pytest.approx(1 - edge["weight"])
 
 
-def test_weights_table(res: en.Clustering) -> None:  # U15
+def test_weights_table(res: ipx.Clustering) -> None:  # U15
     assert res.weights is not None
     assert list(res.weights.columns) == ["weight", "entropy_bits", "type"]
     assert res.weights["weight"].sum() == pytest.approx(1.0)
 
 
-def test_repr(res: en.Clustering, table: pd.DataFrame) -> None:  # U17
+def test_repr(res: ipx.Clustering, table: pd.DataFrame) -> None:  # U17
     lines = repr(res).splitlines()
     assert lines[0].startswith("Clustering(n_nodes=36, n_clusters=")
     assert lines[1] == f"  input      : DataFrame ({len(table)}×3)"
@@ -57,13 +57,13 @@ def test_repr(res: en.Clustering, table: pd.DataFrame) -> None:  # U17
     assert lines[3].startswith("  graph      : threshold=")
     assert "(auto)" in lines[3]
     assert lines[4] == "  community  : leiden, random_state=0"
-    unseeded = en.cluster(table, weighting="uniform", **FAST)
+    unseeded = ipx.cluster(table, weighting="uniform", **FAST)
     assert repr(unseeded).splitlines()[-1].endswith("random_state=None (not reproducible)")
 
 
 def test_annotate() -> None:  # U5
     G = nx.karate_club_graph()
-    res = en.cluster(G, random_state=0)
+    res = ipx.cluster(G, random_state=0)
     assert "community" not in G.nodes[0]
     res.annotate(G)
     assert G.nodes[0]["community"] == res.labels[0]
@@ -75,7 +75,7 @@ def test_annotate() -> None:  # U5
         res.annotate(H)
 
 
-def test_explain_columns_and_order(res: en.Clustering, table: pd.DataFrame) -> None:  # R6
+def test_explain_columns_and_order(res: ipx.Clustering, table: pd.DataFrame) -> None:  # R6
     out = res.explain(table)
     assert list(out.columns) == [
         "mutual_info_bits",
@@ -88,7 +88,7 @@ def test_explain_columns_and_order(res: en.Clustering, table: pd.DataFrame) -> N
     assert ((out["normalized"] >= 0) & (out["normalized"] <= 1 + 1e-9)).all()
 
 
-def test_explain_matches_sklearn(res: en.Clustering, table: pd.DataFrame) -> None:
+def test_explain_matches_sklearn(res: ipx.Clustering, table: pd.DataFrame) -> None:
     out = res.explain(table, attributes=["kind"])
     codes = pd.factorize(table["kind"])[0]
     labels = res.labels.to_numpy()
@@ -102,7 +102,7 @@ def test_explain_top_values_and_noise() -> None:
     df, _ = sbm_table([15, 15], seed=2)
     rng = np.random.default_rng(0)
     df["noise"] = rng.choice([f"m{i}" for i in range(12)], len(df))
-    res = en.cluster(df, weighting="uniform", **FAST, random_state=0)
+    res = ipx.cluster(df, weighting="uniform", **FAST, random_state=0)
     out = res.explain(df)
     assert out.loc["noise", "adjusted"] < out.loc["kind", "adjusted"]
     assert out.loc["kind", "top_value_by_cluster"].startswith("0: ")
@@ -113,7 +113,7 @@ def test_explain_top_values_and_noise() -> None:
 
 def test_explain_with_graph_data_and_errors() -> None:
     G = nx.karate_club_graph()
-    res = en.cluster(G, random_state=0)
+    res = ipx.cluster(G, random_state=0)
     out = res.explain(G)
     assert "club" in out.index
     assert out.loc["club", "adjusted"] > 0.3
@@ -125,7 +125,7 @@ def test_explain_with_graph_data_and_errors() -> None:
         res.explain([1, 2, 3])  # type: ignore[arg-type]
 
 
-def test_explain_all_missing_column(res: en.Clustering, table: pd.DataFrame) -> None:
+def test_explain_all_missing_column(res: ipx.Clustering, table: pd.DataFrame) -> None:
     data = table.assign(empty=np.nan)
     out = res.explain(data)
     assert np.isnan(out.loc["empty", "mutual_info_bits"])

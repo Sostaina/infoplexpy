@@ -1,11 +1,11 @@
 [project]
-name = "enredado"
+name = "infoplexpy"
 version = "0.1.0.dev0"
 description = "Machine learning on graphs with information theory"
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-authors = [{ name = "The enredado developers" }]
+authors = [{ name = "The InfoplexPy developers" }]
 requires-python = ">=3.12"
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -46,11 +46,12 @@ requires = ["uv_build>=0.8,<0.12"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
+module-name = "infoplex"
 source-exclude = ["sandbox"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers --cov=enredado --cov-report=term-missing -m 'not slow'"
+addopts = "-ra --strict-markers --cov=infoplex --cov-report=term-missing -m 'not slow'"
 markers = ["slow: benchmarks y casos grandes"]
 
 [tool.coverage.run]
@@ -75,7 +76,7 @@ convention = "numpy"
 
 [tool.mypy]
 strict = true
-packages = ["enredado"]
+packages = ["infoplex"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]

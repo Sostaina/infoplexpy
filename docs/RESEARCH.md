@@ -1,4 +1,4 @@
-# Investigación — papers y librerías relacionadas con `enredado`
+# Investigación — papers y librerías relacionadas con `InfoplexPy`
 
 > Fecha: 2026-11-30. Insumo para cerrar las preguntas abiertas de [`SPEC.md` §15](SPEC.md#15-preguntas-abiertas).
 > Marcas de verificación: **[V]** confirmado en esta investigación (búsqueda web / PyPI / GitHub / código fuente); **[C]** clásico citado con DOI conocido, no re-verificado en esta sesión; **[NV]** no verificado — revisar antes de citar formalmente.
@@ -12,7 +12,7 @@
 3. **Umbral por máxima modularidad.** No encontré respaldo formal. Hay problemas documentados: Q es alta en grafos dispersos aleatorios, el paisaje de Q es degenerado y existe el límite de resolución. La literatura prefiere kNN como construcción por defecto.
 4. **Hueco real en el ecosistema.** No hay Gower en scikit-learn (los PRs se cerraron sin fusionar). El paquete `gower` no aplica δᵢⱼₖ con NaN, no tiene multi-etiqueta ni pesos automáticos. Ninguna librería hace tabla → similitud → grafo → comunidades, y ninguna explica comunidades con información mutua sobre los atributos.
 5. **Licencias.** El núcleo del ecosistema es BSD-3 (networkx, sklearn, scipy). Leiden e Infomap externos son GPL. **networkx 3.7 ya trae Leiden en Python puro, con licencia BSD**.
-6. **Nombre.** `enred` (el primer nombre de trabajo) y `enredado` (el actual, verificado el 2026-11-30) están libres en PyPI. `egc` está ocupado.
+6. **Nombre.** `enred` (el primer nombre de trabajo) y `enredado` (el actual, verificado el 2026-11-30) están libres en PyPI. `egc` está ocupado. El PO eligió **InfoplexPy** el 2026-12-01 (`infoplexpy` e `infoplex`, libres en PyPI ese día).
 
 ---
 
@@ -23,7 +23,7 @@
 | Ref | Por qué importa |
 |---|---|
 | [V] Gower (1971). "A General Coefficient of Similarity and Some of Its Properties". *Biometrics* 27(4):857–871. doi:10.2307/2528823 | Base. Los pesos wₖ ya están en la definición original. |
-| [V] Podani (1999). *Taxon* 48:331–340 | Extensión a variables ordinales. Es la referencia si `enredado` soporta ordinales (v0.2). |
+| [V] Podani (1999). *Taxon* 48:331–340 | Extensión a variables ordinales. Es la referencia si `InfoplexPy` soporta ordinales (v0.2). |
 | [V] Kaufman & Rousseeuw (1990). *Finding Groups in Data*. Wiley. doi:10.1002/9780470316801 | `daisy`/PAM, ordinales por rango. |
 | [V] Hennig & Liao (2013). *JRSS C* 62(3):309–369. doi:10.1111/j.1467-9876.2012.01066.x | Escalar tipos de variable para que contribuyan de forma comparable. |
 | [V] D'Orazio (2021). arXiv:2101.02481 | Sin pesos, Gower desbalancea las contribuciones según el tipo. |
@@ -151,7 +151,7 @@ Verificado ejecutando código en local (3.2.1 y 3.7) y leyendo el código fuente
 | `modularity` | ✅ Leicht–Newman | ✅ | ✅ | — |
 | `map_equation` | — | — | — | Sólo en `main` (¿3.8?), **sólo mide**, no detecta [NV] |
 
-### 3.3 Lo que hace única a `enredado`
+### 3.3 Lo que hace única a `InfoplexPy`
 
 1. Gower **con δᵢⱼₖ correcto**, multi-etiqueta y **pesos por entropía de similitudes**, con salida etiquetada. No existe en PyPI ni en sklearn.
 2. Tubería completa tabla → similitud → grafo → comunidades sobre networkx. Las demás librerías cubren sólo un tramo.
@@ -162,7 +162,7 @@ Verificado ejecutando código en local (3.2.1 y 3.7) y leyendo el código fuente
 ### 3.4 Convenciones a imitar
 
 - **cdlib `NodeClustering`**: resultado con `communities`, `method_name`, `method_parameters`, `to_node_community_map()` y `to_json()`. Para v0.2, métodos de comparación (`nmi`, `ami`, `vi`, `ari`) en el resultado.
-- **infomap**: resultado inmutable y entrada polimórfica, como nuestro `en.cluster`.
+- **infomap**: resultado inmutable y entrada polimórfica, como nuestro `ipx.cluster`.
 - **networkx**: `weight=`, `resolution=`, salida `list[set]`.
 - **sklearn**: `metric="precomputed"`, `labels_`.
 - **Bits explícitos**: sklearn calcula en nats, así que hay que dividir por ln 2. `base=` como parámetro, como `scipy.stats.entropy` y `cdlib.rmi(logbase=2)`.
@@ -185,7 +185,7 @@ Verificado ejecutando código en local (3.2.1 y 3.7) y leyendo el código fuente
 | # | Hallazgo | Propuesta |
 |---|---|---|
 | N1 | Con `inverse_similarity_entropy`, las categóricas (similitud 0/1) y las numéricas (continuas) dan entropías en escalas distintas. | Investigar en F2 un estimador homogéneo, por ejemplo la entropía binaria de Dash & Liu E = −Σ[S log S + (1−S) log(1−S)] promediada, que está definida igual para cualquier tipo. Decidir según el benchmark. |
-| N2 | El umbral por máxima Q no tiene respaldo formal: Q es inflada en grafos dispersos y su paisaje es degenerado. von Luxburg recomienda kNN. | Opciones: (a) cambiar el default de `en.cluster` a `knn` con k ≈ √n o similar; (b) mantener `threshold='auto'` pero comparando Q contra un nulo (grafos aleatorizados con la misma secuencia de grados, ΔQ o z-score); (c) mantenerlo como está y documentar las limitaciones. |
+| N2 | El umbral por máxima Q no tiene respaldo formal: Q es inflada en grafos dispersos y su paisaje es degenerado. von Luxburg recomienda kNN. | Opciones: (a) cambiar el default de `ipx.cluster` a `knn` con k ≈ √n o similar; (b) mantener `threshold='auto'` pero comparando Q contra un nulo (grafos aleatorizados con la misma secuencia de grados, ΔQ o z-score); (c) mantenerlo como está y documentar las limitaciones. |
 | N3 | Louvain puede dar comunidades desconectadas. networkx 3.7 trae Leiden (BSD, dirigido), pero por defecto con CPM. | Evaluar `method="leiden"` (con `metric="modularity"`) como default. Requiere `networkx>=3.7` (versión en que entró [NV]). |
 | N4 | La MI cruda favorece variables con muchas categorías (Vinh et al. 2010). | En `explain`, agregar una columna `adjusted` (AMI en bits) y ordenar por ella. |
 | N5 | `asyn_lpa_communities` corre sobre DiGraph usando sólo sucesores. | Mantener `label_propagation` como "no soporta dirigidos" (política U4). |
@@ -199,4 +199,4 @@ Verificado ejecutando código en local (3.2.1 y 3.7) y leyendo el código fuente
 - La publicación de `map_equation` en networkx.
 - Verificado el 2026-11-30 contra Crossref, DBLP y las notas de versión de networkx: Khan et al. (2023), *Algorithms* 2021, SA-Cluster, los clásicos antes marcados [C] y la versión de `leiden_communities`.
 - La API multicapa de infomap y py3plex; el soporte dirigido de pymnet y uunet.
-- Disponibilidad de `enredado` en conda-forge y marcas registradas.
+- Disponibilidad de `InfoplexPy` en conda-forge y marcas registradas.

@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from numpy.typing import DTypeLike, NDArray
 
-from enredado._similarity.kernels import (
+from infoplex._similarity.kernels import (
     Encoded,
     MultilabelMetric,
     categorical_kernel,
@@ -24,16 +24,16 @@ from enredado._similarity.kernels import (
     multilabel_kernel,
     numeric_kernel,
 )
-from enredado._similarity.types import FeatureType
-from enredado._similarity.weighting import (
+from infoplex._similarity.types import FeatureType
+from infoplex._similarity.weighting import (
     EntropyEstimator,
     check_weighting,
     feature_entropy,
     needs_kernel,
     similarity_entropy,
 )
-from enredado._validation import check_unknown_keys, format_options
-from enredado.exceptions import MissingDataError, MissingDataWarning
+from infoplex._validation import check_unknown_keys, format_options
+from infoplex.exceptions import MissingDataError, MissingDataWarning
 
 __all__ = ["Missing", "gower"]
 

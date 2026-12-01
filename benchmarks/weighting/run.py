@@ -4,10 +4,10 @@
 
 Synthetic data with planted clusters and, for every feature type (numeric,
 categorical, multilabel), one informative and one noise feature. Every strategy
-goes through the same pipeline: similarity → en.cluster(similarity=S, ...).
+goes through the same pipeline: similarity → ipx.cluster(similarity=S, ...).
 
 Prints markdown tables for benchmarks/weighting/REPORT.md. No data file is
-written (AGENTS.md rule 9 allows data only in src/enredado/datasets/data/).
+written (AGENTS.md rule 9 allows data only in src/infoplex/datasets/data/).
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import adjusted_rand_score
 
-import enredado as en
-from enredado._similarity.api import similarity_table
+import infoplex as ipx
+from infoplex._similarity.api import similarity_table
 
 K = 4
 LABELS = [f"l{i}" for i in range(8)]
@@ -86,8 +86,8 @@ def run_one(
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         S = similarity_table(df, **options)
-        res = en.cluster(similarity=S, random_state=0, **pipeline)
-    w = S.attrs["enredado"]["weights"]["weight"]
+        res = ipx.cluster(similarity=S, random_state=0, **pipeline)
+    w = S.attrs["infoplex"]["weights"]["weight"]
     row = {"ari": adjusted_rand_score(truth, res.labels.to_numpy())}
     row.update({f"w_{c}": float(w[c]) for c in df.columns})
     return row

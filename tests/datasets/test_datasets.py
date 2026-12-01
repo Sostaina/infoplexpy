@@ -1,4 +1,4 @@
-"""en.datasets (U20, SPEC §7.14)."""
+"""ipx.datasets (U20, SPEC §7.14)."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import enredado as en
+import infoplex as ipx
 
 
 def test_libraries_schema() -> None:  # U20
-    df = en.datasets.load_libraries()
+    df = ipx.datasets.load_libraries()
     assert df.shape == (48, 4)
     assert list(df.columns) == ["municipio", "usuarios_mes", "tipo", "servicios"]
     assert df.index.name == "id"
@@ -21,7 +21,7 @@ def test_libraries_schema() -> None:  # U20
     assert df.index[-1] == "B48"
     assert df["usuarios_mes"].dtype == np.float64
     assert df["usuarios_mes"].isna().any()
-    types = en.similarity(df).attrs["enredado"]["feature_types"]
+    types = ipx.similarity(df).attrs["infoplex"]["feature_types"]
     assert types == {
         "municipio": "categorical",
         "usuarios_mes": "numeric",
@@ -31,7 +31,7 @@ def test_libraries_schema() -> None:  # U20
 
 
 def test_empty_list_is_not_missing() -> None:
-    df = en.datasets.load_libraries()
+    df = ipx.datasets.load_libraries()
     services = df["servicios"]
     assert any(isinstance(v, list) and not v for v in services)
     assert services.isna().any()
@@ -39,7 +39,7 @@ def test_empty_list_is_not_missing() -> None:
 
 
 def test_truth() -> None:
-    df, truth = en.datasets.load_libraries(return_truth=True)
+    df, truth = ipx.datasets.load_libraries(return_truth=True)
     assert truth.name == "true_cluster"
     assert truth.index.equals(df.index)
     assert truth.nunique() == 4
@@ -47,8 +47,8 @@ def test_truth() -> None:
 
 
 def test_graphs() -> None:
-    loans = en.datasets.load_library_loans()
-    agreements = en.datasets.load_library_agreements()
+    loans = ipx.datasets.load_library_loans()
+    agreements = ipx.datasets.load_library_agreements()
     assert isinstance(loans, nx.DiGraph)
     assert isinstance(agreements, nx.MultiGraph)
     assert loans.number_of_nodes() == agreements.number_of_nodes() == 48
@@ -64,21 +64,21 @@ def test_graphs() -> None:
 
 
 def test_csv_files_are_package_resources() -> None:
-    data = files("enredado.datasets").joinpath("data")
+    data = files("infoplex.datasets").joinpath("data")
     for name in ("libraries.csv", "library_loans.csv", "library_agreements.csv"):
         assert data.joinpath(name).is_file()
 
 
 def test_make_libraries_is_reproducible() -> None:
-    a, ta = en.datasets.make_libraries(n_samples=60, n_clusters=5, random_state=3)
-    b, tb = en.datasets.make_libraries(n_samples=60, n_clusters=5, random_state=3)
+    a, ta = ipx.datasets.make_libraries(n_samples=60, n_clusters=5, random_state=3)
+    b, tb = ipx.datasets.make_libraries(n_samples=60, n_clusters=5, random_state=3)
     pd.testing.assert_frame_equal(a, b)
     pd.testing.assert_series_equal(ta, tb)
     assert ta.nunique() == 5
 
 
 def test_make_libraries_options() -> None:
-    df, truth = en.datasets.make_libraries(
+    df, truth = ipx.datasets.make_libraries(
         n_samples=120, n_clusters=7, missing_rate=0.1, n_noise_features=4, random_state=1
     )
     assert df.index[0] == "B001"
@@ -91,7 +91,7 @@ def test_make_libraries_options() -> None:
     assert df["tipo"].isna().sum() == 12
     assert df["servicios"].isna().sum() == 12
     assert len(truth) == 120
-    clean, _ = en.datasets.make_libraries(
+    clean, _ = ipx.datasets.make_libraries(
         n_samples=10, n_clusters=2, missing_rate=0, random_state=0
     )
     assert not clean.isna().any().any()
@@ -108,4 +108,4 @@ def test_make_libraries_options() -> None:
 )
 def test_make_libraries_validation(kwargs: dict[str, float]) -> None:
     with pytest.raises(ValueError):
-        en.datasets.make_libraries(**kwargs)  # type: ignore[arg-type]
+        ipx.datasets.make_libraries(**kwargs)  # type: ignore[arg-type]

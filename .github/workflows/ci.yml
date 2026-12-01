@@ -61,4 +61,4 @@ jobs:
       - run: |
           uv venv /tmp/clean
           uv pip install --python /tmp/clean dist/*.whl
-          /tmp/clean/bin/python -c "import enredado; print(enredado.__version__)"
+          /tmp/clean/bin/python -c "import infoplex; print(infoplex.__version__)"

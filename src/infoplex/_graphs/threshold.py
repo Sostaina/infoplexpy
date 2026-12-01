@@ -17,10 +17,10 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from enredado._graphs.construction import similarity_graph
-from enredado.exceptions import ThresholdSelectionError
+from infoplex._graphs.construction import similarity_graph
+from infoplex.exceptions import ThresholdSelectionError
 
-logger = logging.getLogger("enredado")
+logger = logging.getLogger("infoplex")
 
 __all__ = [
     "SCAN_COLUMNS",
@@ -264,9 +264,9 @@ def select_threshold(
         raise ThresholdSelectionError(
             "no candidate threshold produced a valid graph (no edges, or no null model).\n"
             "  Options:\n"
-            "    - give a threshold: en.cluster(..., threshold=0.5)\n"
-            "    - use neighbours: en.cluster(..., knn=5)\n"
-            "    - use raw modularity: en.cluster(..., null_samples=0)"
+            "    - give a threshold: ipx.cluster(..., threshold=0.5)\n"
+            "    - use neighbours: ipx.cluster(..., knn=5)\n"
+            "    - use raw modularity: ipx.cluster(..., null_samples=0)"
         )
     best = valid["delta_q"].max()
     chosen = float(

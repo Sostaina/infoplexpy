@@ -4,19 +4,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from enredado._similarity.kernels import (
+from infoplex._similarity.kernels import (
     categorical_kernel,
     encode,
     multilabel_kernel,
     numeric_kernel,
 )
-from enredado._similarity.types import (
+from infoplex._similarity.types import (
     FeatureType,
     infer_feature_type,
     infer_feature_types,
     is_missing,
 )
-from enredado.exceptions import FeatureTypeError
+from infoplex.exceptions import FeatureTypeError
 
 
 @pytest.mark.parametrize(

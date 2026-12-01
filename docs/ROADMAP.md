@@ -1,10 +1,10 @@
-# ROADMAP — `enredado` (nombre de trabajo)
+# ROADMAP — InfoplexPy
 
 > Dónde estamos y qué falta. Cada tarea es una casilla: `- [ ]` pendiente, `- [x]` hecha.
 > Las tareas apuntan a su contrato en [`SPEC.md`](SPEC.md) (§) y a sus decisiones (U*, R*, D*).
 > **Regla:** al terminar una tarea se marca aquí **en el mismo cambio** que la implementa (ver [`AGENTS.md`](../AGENTS.md)).
 
-**Estado actual:** la 0.1 local está cerrada (F0–F6). Lo que falta es la Fase P (publicación), que espera el remoto de GitHub, Q1 y Q12.
+**Estado actual:** la 0.1 local está cerrada (F0–F6). Lo que falta es la Fase P (publicación), que espera el remoto de GitHub y Q12.
 
 | Fase | Qué entrega | Estado |
 |---|---|---|
@@ -13,10 +13,10 @@
 | F1 | Teoría de la información | ✅ |
 | F2 | Similitud + benchmark de ponderación | ✅ |
 | F3 | Grafos y comunidades | ✅ |
-| F4 | `en.cluster` y resultado | ✅ (rendimiento → Fase P, Q12) |
+| F4 | `ipx.cluster` y resultado | ✅ (rendimiento → Fase P, Q12) |
 | F5 | Multiplex y grafos atribuidos | ✅ |
 | F6 | sklearn, viz, docs y release 0.1.0 | ✅ local (publicación → Fase P) |
-| P | Publicación: remoto, CI, hosting, Q1, Q12, PyPI | ⬜ espera el remoto |
+| P | Publicación: remoto, CI, hosting, Q12, PyPI | ⬜ espera el remoto |
 
 F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
@@ -27,13 +27,13 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 ### Resueltas por el PO (2026-11-30)
 - [x] Nombre de trabajo: `enredado` (antes `enred`), alias `en`
 - [x] Repositorio: `git init` local, se trabaja en la rama `dev`
-- [x] Licencia BSD-3-Clause, titular "The enredado developers"
+- [x] Licencia BSD-3-Clause, titular "The InfoplexPy developers"
 - [x] Q4: inglés en el código; documentos de diseño en español; documentación de usuario en español e inglés, donde manda el español
 - [x] Sacar `sandbox/jackard_analysis.py`, que exponía el esquema de una base de datos real (AGENTS regla 9)
 
 ### Antes de publicar (Fase P)
 - [ ] **Q12: rendimiento de `threshold='auto'`** (n = 200 ≈ 150 s; objetivo n = 5 000 < 120 s). El PO decidió dejarla abierta como limitación conocida de la 0.1 (2026-12-01). Opciones en `benchmarks/performance/REPORT.md`
-- [ ] Q1: nombre definitivo (candidatos: `enredado`, `madeja`, `renyi`, `entropx`; verificar PyPI, GitHub y pronunciación en inglés)
+- [x] Q1: nombre definitivo **InfoplexPy** (PO, 2026-12-01): `pip install infoplexpy`, `import infoplex as ipx`; `infoplexpy` e `infoplex` libres en PyPI
 - [ ] Cuenta u organización de GitHub y remoto (necesaria para correr la CI)
 - [ ] Correo de los commits: hoy sale de la configuración global de git; decidir si se usa un correo `noreply` de GitHub antes del primer push (AGENTS regla 9)
 
@@ -48,11 +48,11 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 > El PO pidió revisarlas una a una en otra sesión (2026-12-01). Siguen vigentes como están en la SPEC hasta entonces; no bloquean la 0.1 local.
 - [ ] Un par sin variables comparables → NaN + advertencia
 - [ ] Sin `impute` ni `neutral`
-- [ ] `threshold='auto'` sólo en `en.cluster`
+- [ ] `threshold='auto'` sólo en `ipx.cluster`
 - [ ] En caso de empate de umbrales, se elige el más bajo
 - [ ] `explain.normalized = I/H(C)`; multi-etiqueta → la etiqueta más informativa
 - [ ] Subpaquetes internos con `_`
-- [ ] `en.similarity` vive en `_api.py` (acepta grafos; `_similarity` no importa networkx)
+- [ ] `ipx.similarity` vive en `_api.py` (acepta grafos; `_similarity` no importa networkx)
 - [ ] Firma de `WeightingStrategy`: `fn(feature, similarity, comparable) -> float`
 - [ ] `res.weights` ordenado por peso descendente; `missing='raise'` salta sólo con pares sin variables comparables
 - [ ] `node_table` con un atributo inexistente → `KeyError`
@@ -81,15 +81,15 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Reabrir el nombre como pregunta abierta en la SPEC §15 y en la §7.12
 - [x] Registro de decisiones: vive en SPEC §3, §3.1, §4 y §15 (se descartó un `docs/decisions.md` aparte porque duplicaba la SPEC)
 - [x] Glosario español → inglés en `AGENTS.md`
-- [x] Datos de ejemplo sintéticos `en.datasets` (U20): USAGE Paso 0 y SPEC §7.14
+- [x] Datos de ejemplo sintéticos `ipx.datasets` (U20): USAGE Paso 0 y SPEC §7.14
 - [x] Regla de privacidad (regla 9) y reglas de sesión autónoma en `AGENTS.md`
 - [x] Verificar las citas pendientes (RESEARCH §6): DOI de Khan et al. y de SA-Cluster y citas [C] verificados; la fórmula de Dash & Liu sigue [NV] (fuentes primarias de pago)
 
 ## Fase F0 — Esqueleto (SPEC §13)
 
-- [x] `uv init --lib`, layout `src/enredado/`, `.python-version` (3.12)
+- [x] `uv init --lib`, layout `src/infoplex/`, `.python-version` (3.12)
 - [x] `pyproject.toml` según la SPEC §13.2 (BSD-3, `networkx>=3.7`, grupos dev, ruff, mypy, pytest)
-- [x] `LICENSE` BSD-3-Clause, "Copyright (c) 2026, The enredado developers"
+- [x] `LICENSE` BSD-3-Clause, "Copyright (c) 2026, The InfoplexPy developers"
 - [x] `exceptions.py` con la jerarquía de la SPEC §10
 - [x] `_validation.py` (utilidades compartidas)
 - [x] `tests/test_architecture.py` con las reglas de dependencia de la SPEC §5.2
@@ -107,7 +107,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `mutual_information` (bits)
 - [x] `adjusted_mutual_information` (AMI con `math.lgamma`, R6)
 - [x] Tests: valores conocidos, paridad con sklearn (MI / ln 2, AMI)
-- [x] `enredado.information` no importa pandas ni networkx (test de arquitectura)
+- [x] `infoplex.information` no importa pandas ni networkx (test de arquitectura)
 
 ## Fase F2 — Similitud (SPEC §7.3, §7.14, §12.6)
 
@@ -121,11 +121,11 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `weighting.py`: `uniform`, `feature_entropy`, `similarity_entropy` (experimental), `inverse_similarity_entropy`, callable; errores de `*_normalized` (D6)
 - [x] `gower.py`: acumulación O(n²) en dos pasadas (D8), δᵢⱼₖ por pares (D2), NaN + `MissingDataWarning`
 - [x] `conversion.py`: `to_similarity` (`linear`, `inverse`, `gaussian` con `sigma='median'`, callable) (U7)
-- [x] `en.similarity(df | G, attributes=, metric=)` → DataFrame etiquetado con `attrs["enredado"]` (U9)
+- [x] `ipx.similarity(df | G, attributes=, metric=)` → DataFrame etiquetado con `attrs["infoplex"]` (U9)
 - [x] Tests de propiedades (hypothesis) de la SPEC §7.3
 - [x] Tests de regresión D1, D2, D3, D5, D6, D7, D13
 - [x] Paridad con el prototipo (`multilabel_metric="cosine"`, sin NaN) (SPEC §12.4)
-- [x] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecutó después de F4, porque mide el ARI de `en.cluster`
+- [x] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecutó después de F4, porque mide el ARI de `ipx.cluster`
   - [x] Generador sintético: clusters plantados, variables informativas y de ruido de cada tipo, NaN
   - [x] Estimador homogéneo de Dash & Liu como alternativa (N1): anula las categóricas, no se adopta
   - [x] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo): no fue viable en la sesión (R sin `manydist`); documentado en el REPORT
@@ -136,22 +136,22 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 ## Fase F3 — Grafos y comunidades (SPEC §7.4, §7.6, §7.11, §9)
 
 - [x] `_graphs/utils.py`: detección de tipo, colapso de multigrafos, simetrización (suma)
-- [x] `en.graph(similarity= | distance=, threshold= | knn=, mutual=, symmetrize=)`: todos los nodos (D4), NaN sin arista, `weight` + `distance`
-- [x] `en.node_table(G, attributes=)`
+- [x] `ipx.graph(similarity= | distance=, threshold= | knn=, mutual=, symmetrize=)`: todos los nodos (D4), NaN sin arista, `weight` + `distance`
+- [x] `ipx.node_table(G, attributes=)`
 - [x] `_community/backends.py`: `leiden` (con `metric="modularity"`, R2), `louvain`, `greedy_modularity`, `label_propagation`
 - [x] Política `directed='native' | 'symmetrize' | 'error'` con errores accionables (U4)
 - [x] `_community/partition.py`: etiquetas canónicas (U18)
 - [x] Test de la matriz de tipos de grafo × métodos × políticas (SPEC §12.2)
 - [x] Test: Leiden devuelve comunidades conexas (SBM)
 
-## Fase F4 — `en.cluster` y resultado (SPEC §7.1, §7.2, §7.8, §7.10)
+## Fase F4 — `ipx.cluster` y resultado (SPEC §7.1, §7.2, §7.8, §7.10)
 
 - [x] `_graphs/threshold.py`: candidatos por cuantiles, nulo por intercambio de aristas, ΔQ, desempate, `scan` (R1, D9)
 - [x] `Clustering`: atributos, `n_clusters`, `annotate`, `repr` con aviso de `random_state` (U1, U5, U17)
 - [x] `res.explain(data)`: `mutual_info_bits`, `normalized`, `adjusted`, `top_value_by_cluster` (U15, R6)
-- [x] `en.cluster` con despacho por tipo de entrada (U3) y tabla parámetro → entradas válidas (U10)
+- [x] `ipx.cluster` con despacho por tipo de entrada (U3) y tabla parámetro → entradas válidas (U10)
 - [x] Errores de ambigüedad: ndarray posicional (U6), DataFrame cuadrado (advertencia), `threshold` + `knn`
-- [x] `distance` en las aristas sólo para similitudes construidas por enredado (U2)
+- [x] `distance` en las aristas sólo para similitudes construidas por InfoplexPy (U2)
 - [x] `tests/usage/` pasos 0, 1, 2, 3, 4, 6 y 7
 - [x] SBM: ARI ≥ 0.9 en tabla, grafo y dirigido (`knn`). En tabla, con `feature_entropy`: con el default provisional queda como `xfail` ligado a Q2
 
@@ -160,13 +160,13 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `Multiplex` (MutableMapping, `add_layer`, copia de capas, política de nodos) (U13, D10, D11)
 - [x] `aggregate(method, layer_weights, normalize='mean')` (R5)
 - [x] `to_multigraph()`
-- [x] `en.cluster(mx, aggregate=, layer_weights=, normalize=)` (U14)
+- [x] `ipx.cluster(mx, aggregate=, layer_weights=, normalize=)` (U14)
 - [x] `how='reweight' | 'combine' | 'replace'` y su error sin `how` (U12)
 - [x] `tests/usage/` paso 5
 
 ## Fase F6 — Release 0.1.0
 
-- [x] `enredado.sklearn.EntropyGowerClustering` (`get_params`/`set_params`, `clone` en los tests) (U19)
+- [x] `infoplex.sklearn.EntropyGowerClustering` (`get_params`/`set_params`, `clone` en los tests) (U19)
 - [x] `viz.plot_multiplex_3d` (extra `[viz]`)
 - [x] `README.es.md` derivado de `USAGE.md` y `README.md` (inglés) como su traducción (Q4)
 - [x] `docs/USAGE.en.md`: traducción de `USAGE.md` (Q4)
@@ -174,7 +174,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `docs/algorithm.md`: descripción formal y antecedentes (R9)
 - [x] Herramienta de documentación: **[DECISIÓN]** mkdocs-material (MIT), `mkdocs.yml` con navegación es/en y grupo `docs`
 - [x] Cobertura ≥ 90 % (96 %) y mypy estricto (SPEC §16)
-- [x] `uv build` + instalación limpia (verificada en un entorno nuevo: import, `en.cluster` y el error de `viz` sin el extra)
+- [x] `uv build` + instalación limpia (verificada en un entorno nuevo: import, `ipx.cluster` y el error de `viz` sin el extra)
 
 ## Fase P — Publicación (decisión del PO, 2026-12-01: fuera de la 0.1 local)
 
@@ -184,7 +184,7 @@ Arranca cuando exista el remoto de GitHub. Las decisiones que la bloquean están
 - [ ] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct`
 - [ ] Hosting de la documentación (`mkdocs.yml` listo)
 - [ ] Q12: rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB), hoy limitación conocida. Ver `benchmarks/performance/REPORT.md`
-- [ ] Q1: nombre definitivo aplicado en el código y los documentos
+- [x] Q1: nombre definitivo aplicado en el código y los documentos
 - [ ] Publicar en PyPI
 
 ---
@@ -194,12 +194,12 @@ Arranca cuando exista el remoto de GitHub. Las decisiones que la bloquean están
 ### v0.2
 - [ ] Estimador de entropía sin sesgo por tipo para `inverse_similarity_entropy` (Q2); validarlo con `benchmarks/weighting/run.py`
 - [ ] Backend `infomap` como extra GPL opcional
-- [ ] `res.profile(df)`, `en.compare(a, b)` (NMI, VI, ARI)
+- [ ] `res.profile(df)`, `ipx.compare(a, b)` (NMI, VI, ARI)
 - [ ] Variables ordinales (Podani 1999)
 - [ ] Similitudes asimétricas (inclusión de conjuntos) → grafos dirigidos
 - [ ] `similarity.transform(X, Y)`
 - [ ] Selección de umbral por validación cruzada con la map equation (Neuman et al. 2022)
-- [ ] `enredado.preprocessing` (imputación), si hace falta
+- [ ] `infoplex.preprocessing` (imputación), si hace falta
 - [ ] Modularidad multislice y supra-adyacencia para `Multiplex`
 - [ ] Reducibilidad de capas por entropía de von Neumann (De Domenico et al. 2015)
 

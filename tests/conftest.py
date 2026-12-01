@@ -1,4 +1,4 @@
-"""Shared fixtures on en.datasets and planted-partition graphs (SPEC §12)."""
+"""Shared fixtures on ipx.datasets and planted-partition graphs (SPEC §12)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import enredado as en
+import infoplex as ipx
 
 # Cheap threshold scan for tests that do not study the scan itself.
 FAST: dict[str, Any] = {"candidates": 6, "null_samples": 2}
@@ -17,19 +17,19 @@ FAST: dict[str, Any] = {"candidates": 6, "null_samples": 2}
 
 @pytest.fixture
 def libraries() -> pd.DataFrame:
-    df = en.datasets.load_libraries()
+    df = ipx.datasets.load_libraries()
     assert isinstance(df, pd.DataFrame)
     return df
 
 
 @pytest.fixture
 def loans() -> nx.DiGraph:
-    return en.datasets.load_library_loans()
+    return ipx.datasets.load_library_loans()
 
 
 @pytest.fixture
 def agreements() -> nx.MultiGraph:
-    return en.datasets.load_library_agreements()
+    return ipx.datasets.load_library_agreements()
 
 
 def sbm(

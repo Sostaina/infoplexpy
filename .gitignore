@@ -18,7 +18,7 @@ htmlcov/
 # Privacidad (AGENTS.md, regla 9): nada de credenciales ni datos reales
 .env
 .env.*
-# Datos locales en la raíz (src/enredado/datasets/data/ sí se versiona)
+# Datos locales en la raíz (src/infoplex/datasets/data/ sí se versiona)
 /data/
 *.local.*
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from enredado._similarity.conversion import (
+from infoplex._similarity.conversion import (
     check_similarity_values,
     describe_conversion,
     to_similarity,

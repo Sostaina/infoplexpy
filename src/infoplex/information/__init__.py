@@ -5,8 +5,8 @@ This subpackage depends only on numpy (SPEC §5.2).
 
 from __future__ import annotations
 
-from enredado.information.entropy import discrete_entropy, histogram_entropy
-from enredado.information.mutual import adjusted_mutual_information, mutual_information
+from infoplex.information.entropy import discrete_entropy, histogram_entropy
+from infoplex.information.mutual import adjusted_mutual_information, mutual_information
 
 __all__ = [
     "adjusted_mutual_information",

@@ -7,10 +7,10 @@ from unittest import mock
 import networkx as nx
 import pytest
 
-from enredado._community import backends
-from enredado._community.backends import detect, modularity, prepare_graph
-from enredado._community.partition import canonical_partition
-from enredado.exceptions import UnsupportedGraphError
+from infoplex._community import backends
+from infoplex._community.backends import detect, modularity, prepare_graph
+from infoplex._community.partition import canonical_partition
+from infoplex.exceptions import UnsupportedGraphError
 
 METHODS = ["leiden", "louvain", "greedy_modularity", "label_propagation"]
 POLICIES = ["native", "symmetrize", "error"]

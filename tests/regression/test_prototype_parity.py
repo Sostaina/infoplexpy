@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import enredado as en
+import infoplex as ipx
 
 SANDBOX = Path(__file__).resolve().parents[2] / "sandbox" / "multiplex_network.py"
 
@@ -53,13 +53,13 @@ def test_gower_matches_prototype(
     prototype: ModuleType, table: pd.DataFrame, weighting: str
 ) -> None:
     expected = prototype.GowerSimilarity.calculate(table.copy(), weighting_strategy=weighting)
-    got = en.similarity(table, weighting=weighting, multilabel_metric="cosine")
+    got = ipx.similarity(table, weighting=weighting, multilabel_metric="cosine")
     assert np.allclose(got.to_numpy(), expected)
 
 
 def test_feature_entropies_match_in_nats(prototype: ModuleType, table: pd.DataFrame) -> None:
     expected = prototype.GowerSimilarity.compute_column_entropies(table)
-    got = en.similarity(table, weighting="feature_entropy").attrs["enredado"]["weights"]
+    got = ipx.similarity(table, weighting="feature_entropy").attrs["infoplex"]["weights"]
     for col, nats in expected.items():
         assert got.loc[col, "entropy_bits"] * math.log(2) == pytest.approx(nats)
 
@@ -69,11 +69,11 @@ def test_similarity_entropy_differs_by_design(prototype: ModuleType, table: pd.D
     expected = prototype.GowerSimilarity.calculate(
         table.copy(), weighting_strategy="similarity_entropy"
     )
-    got = en.similarity(table, weighting="similarity_entropy", multilabel_metric="cosine")
+    got = ipx.similarity(table, weighting="similarity_entropy", multilabel_metric="cosine")
     assert not np.allclose(got.to_numpy(), expected)
 
 
-def test_prototype_mutates_input_but_enredado_does_not(prototype: ModuleType) -> None:  # D1
+def test_prototype_mutates_input_but_infoplex_does_not(prototype: ModuleType) -> None:  # D1
     df = pd.DataFrame({"x": [1.0, np.nan, 3.0], "c": ["a", None, "b"]})
     original = df.copy()
     # It fills the numeric column in place and then fails on DataFrame.applymap,
@@ -82,8 +82,8 @@ def test_prototype_mutates_input_but_enredado_does_not(prototype: ModuleType) ->
         prototype.GowerSimilarity.handle_missing_values(df, "impute")
     assert not df.equals(original)
     df2 = original.copy()
-    with pytest.warns(en.exceptions.MissingDataWarning):
-        en.similarity(df2, weighting="uniform")
+    with pytest.warns(ipx.exceptions.MissingDataWarning):
+        ipx.similarity(df2, weighting="uniform")
     pd.testing.assert_frame_equal(df2, original)
 
 
@@ -92,27 +92,27 @@ def test_prototype_nan_bugs_are_fixed(prototype: ModuleType) -> None:  # D2
     df = pd.DataFrame({"x": [1.0, np.nan, 3.0], "c": ["a", "a", "b"]})
     proto = prototype.GowerSimilarity.calculate(df.copy(), weighting_strategy="uniform")
     assert np.isnan(proto[1]).all()
-    S = en.similarity(df, weighting="uniform")
+    S = ipx.similarity(df, weighting="uniform")
     assert S.iloc[0, 1] == 1.0
     # A categorical NaN entered the comparison (the diagonal was not 1); now it is skipped.
     df = pd.DataFrame({"x": [0.0, 2.0], "c": ["a", None]})
     proto = prototype.GowerSimilarity.calculate(df.copy(), weighting_strategy="uniform")
     assert proto[1, 1] == pytest.approx(0.5)
-    assert en.similarity(df, weighting="uniform").iloc[1, 1] == 1.0
+    assert ipx.similarity(df, weighting="uniform").iloc[1, 1] == 1.0
 
 
 def test_prototype_crashes_on_label_lists(prototype: ModuleType) -> None:  # D3
     df = pd.DataFrame({"m": [["a", "b"], ["a"]]})
     with pytest.raises(ValueError, match="ambiguous"):
         prototype.GowerSimilarity.calculate(df.copy(), weighting_strategy="uniform")
-    assert en.similarity(df, weighting="uniform").iloc[0, 1] == pytest.approx(0.5)
+    assert ipx.similarity(df, weighting="uniform").iloc[0, 1] == pytest.approx(0.5)
 
 
 def test_prototype_empty_label_set_bug_is_fixed(prototype: ModuleType) -> None:  # D3
     df = pd.DataFrame({"m": [[], ["a"]]})
     with pytest.raises(ValueError, match="ambiguous"):
         prototype.GowerSimilarity.calculate(df.copy(), weighting_strategy="uniform")
-    S = en.similarity(df, weighting="uniform")
+    S = ipx.similarity(df, weighting="uniform")
     assert S.iloc[0, 0] == 1.0
     assert S.iloc[0, 1] == 0.0
 
@@ -123,7 +123,7 @@ def test_prototype_range_bug_is_fixed(prototype: ModuleType) -> None:  # D5
         df.copy(), feature_ranges={"b": 2.0, "a": 5.0}, weighting_strategy="uniform"
     )
     assert proto.min() < 0  # dict order misaligned and no clipping
-    S = en.similarity(df, weighting="uniform", feature_ranges={"b": 2.0, "a": 5.0})
+    S = ipx.similarity(df, weighting="uniform", feature_ranges={"b": 2.0, "a": 5.0})
     assert S.to_numpy().min() >= 0
 
 
@@ -135,4 +135,4 @@ def test_prototype_normalized_division_by_zero(prototype: ModuleType) -> None:  
         )
     assert not np.isfinite(proto).all()
     with pytest.raises(ValueError, match="does not change"):
-        en.similarity(df, weighting="inverse_similarity_entropy_normalized")
+        ipx.similarity(df, weighting="inverse_similarity_entropy_normalized")

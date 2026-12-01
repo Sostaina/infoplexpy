@@ -1,8 +1,8 @@
-"""Scaling of en.cluster with the default threshold scan (SPEC §11).
+"""Scaling of ipx.cluster with the default threshold scan (SPEC §11).
 
     uv run python benchmarks/performance/run.py [n ...]
 
-Prints the wall time and peak memory of ``en.cluster(df, random_state=0)`` on
+Prints the wall time and peak memory of ``ipx.cluster(df, random_state=0)`` on
 ``make_libraries(n)`` (4 informative features, 16 noise features: p = 20).
 """
 
@@ -12,14 +12,14 @@ import sys
 import time
 import tracemalloc
 
-import enredado as en
+import infoplex as ipx
 
 
 def measure(n: int, **kwargs: object) -> tuple[float, float]:
-    df, _ = en.datasets.make_libraries(n_samples=n, n_noise_features=16, random_state=1)
+    df, _ = ipx.datasets.make_libraries(n_samples=n, n_noise_features=16, random_state=1)
     tracemalloc.start()
     start = time.perf_counter()
-    en.cluster(df, random_state=0, **kwargs)  # type: ignore[arg-type]
+    ipx.cluster(df, random_state=0, **kwargs)  # type: ignore[arg-type]
     elapsed = time.perf_counter() - start
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()

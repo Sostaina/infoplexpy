@@ -159,6 +159,10 @@ Cuando el PO no está presente, se aplican todas las reglas anteriores y además
    - las preguntas abiertas nuevas;
    - lo que quedó en rojo o sin hacer.
 
+## Herramientas prohibidas
+
+- **Nunca usar Claude Artifacts** (ni Claude Docs ni ningún documento o página alojada en claude.ai) para nada de este proyecto. Todo documento, artículo o informe se escribe como archivo en el repositorio (Markdown en `docs/` o donde corresponda).
+
 ## Commits y pull requests
 
 - Rama de trabajo: `dev`. Mensajes en español que describen el cambio y la tarea del ROADMAP que cierran.

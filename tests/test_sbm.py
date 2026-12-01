@@ -15,8 +15,8 @@ from tests.conftest import block_truth, sbm, sbm_table
 
 Q2 = pytest.mark.xfail(
     strict=True,
-    reason="[ABIERTA Q2] the provisional default inverse_similarity_entropy over-weights "
-    "categorical features (RESEARCH N1); see benchmarks/weighting/REPORT.md",
+    reason="[ABIERTA Q2] the default inverse_similarity_entropy (kept by the PO, R10) "
+    "over-weights categorical features (RESEARCH N1); see benchmarks/weighting/REPORT.md",
 )
 
 

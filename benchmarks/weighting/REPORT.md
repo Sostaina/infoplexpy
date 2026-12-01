@@ -1,7 +1,7 @@
 # Benchmark de ponderación (SPEC §12.6) — insumo para Q2, Q10, Q11 y N1
 
 > Script: `benchmarks/weighting/run.py` (`uv run python benchmarks/weighting/run.py`). Fecha: 2026-11-30.
-> **Estado: la decisión es del PO.** Este informe propone R10 (SPEC §3.1) como `[PROPUESTA]` y no cambia ningún default (AGENTS.md, sesión autónoma, regla 3).
+> **Decisión del PO (2026-12-01):** se mantiene `inverse_similarity_entropy` como default y el estimador se rediseñará en otra iteración (R10, Q2). La propuesta de abajo (`uniform`) no se adoptó.
 
 ## Diseño
 

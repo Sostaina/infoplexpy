@@ -31,14 +31,14 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Sacar `sandbox/jackard_analysis.py`, que exponía el esquema de una base de datos real (AGENTS regla 9)
 
 ### Antes de publicar (no bloquean F0–F5)
-- [ ] **Q12: rendimiento de `threshold='auto'`** (n = 200 ≈ 150 s; objetivo n = 5 000 < 120 s). Opciones en `benchmarks/performance/REPORT.md`
+- [ ] **Q12: rendimiento de `threshold='auto'`** (n = 200 ≈ 150 s; objetivo n = 5 000 < 120 s). El PO decidió dejarla abierta como limitación conocida de la 0.1 (2026-12-01). Opciones en `benchmarks/performance/REPORT.md`
 - [ ] Q1: nombre definitivo (candidatos: `enredado`, `madeja`, `renyi`, `entropx`; verificar PyPI, GitHub y pronunciación en inglés)
 - [ ] Cuenta u organización de GitHub y remoto (necesaria para correr la CI)
 - [ ] Correo de los commits: hoy sale de la configuración global de git; decidir si se usa un correo `noreply` de GitHub antes del primer push (AGENTS regla 9)
 
 ### Se cierran con el benchmark de F2 (decide el PO sobre el `REPORT.md`)
 > Benchmark ejecutado: **propuesta R10** → default `uniform`, `similarity_entropy` sigue experimental, sin submuestreo. El default actual es el peor (ARI mediano 0.17). Ver `benchmarks/weighting/REPORT.md`.
-- [ ] Q2: default de `weighting` y su estimador de entropía (N1)
+- [ ] Q2: rediseñar el estimador de entropía de `inverse_similarity_entropy` (por ejemplo, normalizado por tipo) y volver a correr el benchmark. El default se mantiene (R10)
 - [ ] Q10: eliminar o mantener como experimental `similarity_entropy`
 - [ ] Q11: estimar la entropía sobre una submuestra de pares
 - [ ] El PO corre sus experimentos con datos reales **fuera del repositorio** y aporta sólo resultados agregados, si existen (AGENTS regla 9)
@@ -128,8 +128,8 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
   - [x] Estimador homogéneo de Dash & Liu como alternativa (N1): anula las categóricas, no se adopta
   - [x] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo): no fue viable en la sesión (R sin `manydist`); documentado en el REPORT
   - [x] Ejecutar, escribir `benchmarks/weighting/REPORT.md` y registrar R10 en la SPEC §3.1 como `[PROPUESTA]`
-  - [ ] **El PO decide R10** y se cierran Q2, Q10 y Q11
-  - [ ] Actualizar los defaults en la SPEC, USAGE y el código según el resultado
+  - [x] **El PO decide R10** (2026-12-01): se mantiene `inverse_similarity_entropy`. Q2 pasa a ser el rediseño del estimador; Q10 y Q11 siguen abiertas
+  - [x] Actualizar los defaults en la SPEC, USAGE y el código según el resultado (sin cambios: el PO mantiene el default)
 
 ## Fase F3 — Grafos y comunidades (SPEC §7.4, §7.6, §7.11, §9)
 
@@ -183,6 +183,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 ## Después de v0.1 (backlog)
 
 ### v0.2
+- [ ] Estimador de entropía sin sesgo por tipo para `inverse_similarity_entropy` (Q2); validarlo con `benchmarks/weighting/run.py`
 - [ ] Backend `infomap` como extra GPL opcional
 - [ ] `res.profile(df)`, `en.compare(a, b)` (NMI, VI, ARI)
 - [ ] Variables ordinales (Podani 1999)

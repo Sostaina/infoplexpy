@@ -145,7 +145,7 @@ Evidencia en [`RESEARCH.md`](RESEARCH.md) (§4 y §5).
 | R6 | `explain` agrega `adjusted` (AMI, corregida por azar) y ordena por ella. | Vinh et al. 2010 |
 | R7 | `networkx>=3.7`, lo que implica `requires-python>=3.12`. | Leiden dirigido sólo desde 3.7 (verificado: 3.5/3.6 lanzan `NotImplemented` con DiGraph); networkx 3.7 exige Python ≥ 3.12 |
 | R8 | El default `weighting='inverse_similarity_entropy'` es **provisional** hasta el benchmark de F2 (§12.6). `similarity_entropy` queda como experimental. | Dash & Liu 2000/2002 respaldan 1/H; w = H los contradice |
-| R10 | **[PROPUESTA — decide el PO]** Default `weighting='uniform'` (alternativa: `feature_entropy`); `similarity_entropy` sigue experimental; sin submuestreo de pares. `inverse_similarity_entropy` sesga el peso hacia las categóricas (máx/mín 7.5, ARI mediano 0.17), y el estimador binario de Dash & Liu anula las categóricas. | `benchmarks/weighting/REPORT.md` |
+| R10 | **Decisión del PO (2026-12-01):** se **mantiene** `weighting='inverse_similarity_entropy'` como default y el estimador se repensará en otra iteración (por ejemplo, entropía normalizada por tipo). No se adoptó la propuesta del benchmark (`uniform`). Evidencia: `inverse_similarity_entropy` sesga el peso hacia las categóricas (máx/mín 7.5, ARI mediano 0.17), y el estimador binario de Dash & Liu anula las categóricas. | `benchmarks/weighting/REPORT.md` |
 | R9 | Sin la sigla "EGC" en la API ni en la documentación pública (`egc` está ocupado en PyPI). Clase `EntropyGowerClustering`. `docs/algorithm.md` cita a Dash & Liu como antecedente. | RESEARCH §1, §4 |
 
 ## 4. Diagnóstico del prototipo
@@ -877,9 +877,9 @@ F2 y F3 pueden avanzar en paralelo.
 | # | Pregunta | Bloquea | Cómo se cierra |
 |---|---|---|---|
 | Q1 | **Nombre definitivo de la biblioteca** (paquete, import y alias). `enredado` es el nombre de trabajo (antes `enred`) y con él se construye desde F0. | Publicación (F6) | Decisión del PO. Candidatos: `enredado`, `madeja`, `renyi`, `entropx`, todos libres en PyPI (`enredado` verificado el 2026-11-30). |
-| Q2 | Default de `weighting`, y con qué estimador de entropía (N1). | F2 | Benchmark §12.6 **ejecutado**: propuesta R10 (`uniform`) en `benchmarks/weighting/REPORT.md`; falta la decisión del PO. Provisional: `inverse_similarity_entropy` (R8). |
+| Q2 | ¿Con qué estimador de entropía se calcula el default `inverse_similarity_entropy` para que no sesgue por tipo (N1)? | Siguiente iteración | El PO decidió mantener el default (R10). Queda abierto rediseñar el estimador; se evalúa con `benchmarks/weighting/run.py`. |
 | Q10 | ¿Se elimina `similarity_entropy` (w = H, sin respaldo) o queda como experimental? | F2 | Benchmark ejecutado: propuesta de mantenerla experimental (R10). Falta la decisión del PO. |
-| Q12 | Rendimiento de `threshold='auto'`: el objetivo de §11 no se cumple (n = 200 ≈ 150 s). ¿Bajar defaults (`candidates`, `null_samples`), escaneo en dos etapas, backend Leiden acelerado opcional, `knn` por defecto para n grande o reescribir el objetivo? | Publicación (F6) | Decisión del PO sobre `benchmarks/performance/REPORT.md`. |
+| Q12 | Rendimiento de `threshold='auto'`: el objetivo de §11 no se cumple (n = 200 ≈ 150 s). ¿Bajar defaults (`candidates`, `null_samples`), escaneo en dos etapas, backend Leiden acelerado opcional, `knn` por defecto para n grande o reescribir el objetivo? | — | **El PO decidió dejarla abierta (2026-12-01):** es una limitación conocida de la 0.1; no se cambian los defaults. Opciones en `benchmarks/performance/REPORT.md`. |
 | Q11 | Para `inverse_similarity_entropy` con O(n²) pares: ¿estimar sobre una submuestra de pares (rendimiento y la no independencia, Paninski 2003)? | F2 | Benchmark ejecutado: propuesta de no submuestrear en v0.1, porque la similitud no es el cuello de botella (R10). Falta la decisión del PO. |
 
 Cerradas:
@@ -889,7 +889,7 @@ Cerradas:
 ## 16. Criterios de aceptación v0.1
 
 - [ ] `uv sync && uv run pytest` en verde en Windows y Linux, Python 3.12–3.14. (Verde en Windows/3.12 local; el resto de la matriz corre en la CI cuando exista el remoto.)
-- [ ] Benchmark de ponderación ejecutado; `REPORT.md` escrito; Q2 cerrada y registrada como R10 en §3.1.
+- [x] Benchmark de ponderación ejecutado; `REPORT.md` escrito; decisión registrada como R10 en §3.1 (se mantiene el default; el estimador queda abierto en Q2).
 - [x] Las decisiones R1–R9 tienen tests o artefactos referenciados.
 - [x] `docs/algorithm.md` cita los antecedentes (Dash & Liu, D'Orazio, van de Velden).
 - [x] Cobertura ≥ 90 %; ruff y mypy estricto limpios. (96 %.)

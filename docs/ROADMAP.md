@@ -171,6 +171,8 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] `README.es.md` derivado de `USAGE.md` y `README.md` (inglés) como su traducción (Q4)
 - [x] `docs/USAGE.en.md`: traducción de `USAGE.md` (Q4)
 - [x] `docs/algorithm.en.md`: traducción de `docs/algorithm.md` (Q4)
+- [x] `docs/articulo.md`: borrador de artículo con el algoritmo y los resultados de los benchmarks
+- [x] Figuras del artículo (`benchmarks/article/make_figures.py` → `docs/figures/`) y exportación a `.docx` con `md-to-docs` (plantilla `neutro`)
 - [x] `docs/algorithm.md`: descripción formal y antecedentes (R9)
 - [x] Herramienta de documentación: **[DECISIÓN]** mkdocs-material (MIT), `mkdocs.yml` con navegación es/en y grupo `docs`
 - [x] Cobertura ≥ 90 % (96 %) y mypy estricto (SPEC §16)

@@ -1,0 +1,30 @@
+# Sitio de documentación (ROADMAP F6). La documentación de usuario va en español (manda)
+# y en inglés (Q4); los documentos de diseño quedan fuera del sitio.
+site_name: enredado
+site_description: Machine learning on graphs with information theory
+docs_dir: docs
+theme:
+  name: material
+  language: es
+exclude_docs: |
+  SPEC.md
+  ROADMAP.md
+  RESEARCH.md
+nav:
+  - Español:
+      - Uso paso a paso: USAGE.md
+      - El algoritmo: algorithm.md
+  - English:
+      - Step-by-step usage: USAGE.en.md
+      - The algorithm: algorithm.en.md
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.arithmatex:
+      generic: true
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js

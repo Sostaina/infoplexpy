@@ -77,6 +77,8 @@ uv run pytest -m slow                           # benchmarks y casos grandes
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv build
+uv run pre-commit run --all-files                # ruff, mypy, gitleaks y privacidad (regla 9)
+uv run --group docs mkdocs build                # sitio de documentación de usuario
 ```
 
 ## Convenciones de código

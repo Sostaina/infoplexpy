@@ -145,6 +145,7 @@ Evidencia en [`RESEARCH.md`](RESEARCH.md) (§4 y §5).
 | R6 | `explain` agrega `adjusted` (AMI, corregida por azar) y ordena por ella. | Vinh et al. 2010 |
 | R7 | `networkx>=3.7`, lo que implica `requires-python>=3.12`. | Leiden dirigido sólo desde 3.7 (verificado: 3.5/3.6 lanzan `NotImplemented` con DiGraph); networkx 3.7 exige Python ≥ 3.12 |
 | R8 | El default `weighting='inverse_similarity_entropy'` es **provisional** hasta el benchmark de F2 (§12.6). `similarity_entropy` queda como experimental. | Dash & Liu 2000/2002 respaldan 1/H; w = H los contradice |
+| R10 | **[PROPUESTA — decide el PO]** Default `weighting='uniform'` (alternativa: `feature_entropy`); `similarity_entropy` sigue experimental; sin submuestreo de pares. `inverse_similarity_entropy` sesga el peso hacia las categóricas (máx/mín 7.5, ARI mediano 0.17), y el estimador binario de Dash & Liu anula las categóricas. | `benchmarks/weighting/REPORT.md` |
 | R9 | Sin la sigla "EGC" en la API ni en la documentación pública (`egc` está ocupado en PyPI). Clase `EntropyGowerClustering`. `docs/algorithm.md` cita a Dash & Liu como antecedente. | RESEARCH §1, §4 |
 
 ## 4. Diagnóstico del prototipo
@@ -777,6 +778,8 @@ enredado/
 │   └── algorithm.en.md
 ├── AGENTS.md                  # reglas: la documentación dirige al código
 ├── benchmarks/weighting/      # §12.6; resultados en REPORT.md
+├── benchmarks/performance/   # §11; resultados en REPORT.md
+├── mkdocs.yml                 # sitio de documentación de usuario (es + en), grupo docs
 ├── scripts/generate_datasets.py   # regenera los CSV de en.datasets (§7.14)
 ├── src/enredado/...
 ├── tests/...
@@ -874,10 +877,10 @@ F2 y F3 pueden avanzar en paralelo.
 | # | Pregunta | Bloquea | Cómo se cierra |
 |---|---|---|---|
 | Q1 | **Nombre definitivo de la biblioteca** (paquete, import y alias). `enredado` es el nombre de trabajo (antes `enred`) y con él se construye desde F0. | Publicación (F6) | Decisión del PO. Candidatos: `enredado`, `madeja`, `renyi`, `entropx`, todos libres en PyPI (`enredado` verificado el 2026-11-30). |
-| Q2 | Default de `weighting`, y con qué estimador de entropía (N1). | F2 | Benchmark §12.6. Provisional: `inverse_similarity_entropy` (R8). |
-| Q10 | ¿Se elimina `similarity_entropy` (w = H, sin respaldo) o queda como experimental? | F2 | Resultado del benchmark §12.6. |
+| Q2 | Default de `weighting`, y con qué estimador de entropía (N1). | F2 | Benchmark §12.6 **ejecutado**: propuesta R10 (`uniform`) en `benchmarks/weighting/REPORT.md`; falta la decisión del PO. Provisional: `inverse_similarity_entropy` (R8). |
+| Q10 | ¿Se elimina `similarity_entropy` (w = H, sin respaldo) o queda como experimental? | F2 | Benchmark ejecutado: propuesta de mantenerla experimental (R10). Falta la decisión del PO. |
 | Q12 | Rendimiento de `threshold='auto'`: el objetivo de §11 no se cumple (n = 200 ≈ 150 s). ¿Bajar defaults (`candidates`, `null_samples`), escaneo en dos etapas, backend Leiden acelerado opcional, `knn` por defecto para n grande o reescribir el objetivo? | Publicación (F6) | Decisión del PO sobre `benchmarks/performance/REPORT.md`. |
-| Q11 | Para `inverse_similarity_entropy` con O(n²) pares: ¿estimar sobre una submuestra de pares (rendimiento y la no independencia, Paninski 2003)? | F2 | Benchmark §12.6 y §11. |
+| Q11 | Para `inverse_similarity_entropy` con O(n²) pares: ¿estimar sobre una submuestra de pares (rendimiento y la no independencia, Paninski 2003)? | F2 | Benchmark ejecutado: propuesta de no submuestrear en v0.1, porque la similitud no es el cuello de botella (R10). Falta la decisión del PO. |
 
 Cerradas:
 - **Con la simulación:** Q5 (scipy: la supra-adyacencia pasa a v0.2), Q7 (sin `impute`/`neutral`) y Q8 (grafo atribuido → `how=`).

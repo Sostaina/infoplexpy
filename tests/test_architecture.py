@@ -64,6 +64,7 @@ RULES: list[tuple[str, tuple[str, ...]]] = [
     ("enredado._graphs.utils", ("enredado._similarity",)),
     ("enredado.multiplex", ("enredado._similarity", "enredado._api")),
     ("enredado.sklearn", ("sklearn",)),
+    ("enredado.viz", ("enredado._similarity", "enredado._api", "enredado._community")),
     ("enredado.datasets", ("enredado._", "enredado.multiplex", "enredado.information")),
 ]
 

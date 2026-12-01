@@ -4,18 +4,18 @@
 > Las tareas apuntan a su contrato en [`SPEC.md`](SPEC.md) (§) y a sus decisiones (U*, R*, D*).
 > **Regla:** al terminar una tarea se marca aquí **en el mismo cambio** que la implementa (ver [`AGENTS.md`](../AGENTS.md)).
 
-**Estado actual:** Fase D cerrada salvo la verificación de citas. F0 está desbloqueada: se puede trabajar en autonomía (AGENTS.md, "Sesión de trabajo autónomo").
+**Estado actual:** F0–F5 implementadas; F6 lista salvo lo que depende del PO (nombre Q1, default de ponderación R10/Q2, rendimiento Q12) y del remoto de GitHub (CI, hosting de la documentación, publicación).
 
 | Fase | Qué entrega | Estado |
 |---|---|---|
-| D | Documentación de definición | 🟢 casi completa |
+| D | Documentación de definición | ✅ |
 | F0 | Esqueleto del proyecto | ✅ |
 | F1 | Teoría de la información | ✅ |
 | F2 | Similitud + benchmark de ponderación | 🟡 falta el benchmark (tras F4) |
 | F3 | Grafos y comunidades | ✅ |
 | F4 | `en.cluster` y resultado | 🟡 falta el objetivo de rendimiento (Q12) |
 | F5 | Multiplex y grafos atribuidos | ✅ |
-| F6 | sklearn, viz, docs y release 0.1.0 | ⬜ |
+| F6 | sklearn, viz, docs y release 0.1.0 | 🟡 código y docs listos; faltan decisiones del PO (Q1, Q2/R10, Q12), remoto y publicación |
 
 F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
@@ -37,6 +37,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [ ] Correo de los commits: hoy sale de la configuración global de git; decidir si se usa un correo `noreply` de GitHub antes del primer push (AGENTS regla 9)
 
 ### Se cierran con el benchmark de F2 (decide el PO sobre el `REPORT.md`)
+> Benchmark ejecutado: **propuesta R10** → default `uniform`, `similarity_entropy` sigue experimental, sin submuestreo. El default actual es el peor (ARI mediano 0.17). Ver `benchmarks/weighting/REPORT.md`.
 - [ ] Q2: default de `weighting` y su estimador de entropía (N1)
 - [ ] Q10: eliminar o mantener como experimental `similarity_entropy`
 - [ ] Q11: estimar la entropía sobre una submuestra de pares
@@ -80,7 +81,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Glosario español → inglés en `AGENTS.md`
 - [x] Datos de ejemplo sintéticos `en.datasets` (U20): USAGE Paso 0 y SPEC §7.14
 - [x] Regla de privacidad (regla 9) y reglas de sesión autónoma en `AGENTS.md`
-- [ ] Verificar las citas pendientes (RESEARCH §6): fórmula de Dash & Liu, DOI de Khan et al. y de SA-Cluster, citas [C]
+- [x] Verificar las citas pendientes (RESEARCH §6): DOI de Khan et al. y de SA-Cluster y citas [C] verificados; la fórmula de Dash & Liu sigue [NV] (fuentes primarias de pago)
 
 ## Fase F0 — Esqueleto (SPEC §13)
 
@@ -122,11 +123,12 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 - [x] Tests de propiedades (hypothesis) de la SPEC §7.3
 - [x] Tests de regresión D1, D2, D3, D5, D6, D7, D13
 - [x] Paridad con el prototipo (`multilabel_metric="cosine"`, sin NaN) (SPEC §12.4)
-- [ ] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecuta después de F4, porque mide el ARI de `en.cluster`
-  - [ ] Generador sintético: clusters plantados, variables informativas y de ruido de cada tipo, NaN
-  - [ ] Estimador homogéneo de Dash & Liu como alternativa (N1)
-  - [ ] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo)
-  - [ ] Ejecutar, escribir `benchmarks/weighting/REPORT.md`, registrar la decisión como R10 en la SPEC §3.1 y **cerrar Q2, Q10 y Q11**
+- [ ] **Benchmark de ponderación** `benchmarks/weighting/` (SPEC §12.6). **[DECISIÓN]** Se ejecutó después de F4, porque mide el ARI de `en.cluster`
+  - [x] Generador sintético: clusters plantados, variables informativas y de ruido de cada tipo, NaN
+  - [x] Estimador homogéneo de Dash & Liu como alternativa (N1): anula las categóricas, no se adopta
+  - [x] Comparación con D'Orazio 2024 / `manydist` (si es viable; si no, documentarlo): no fue viable en la sesión (R sin `manydist`); documentado en el REPORT
+  - [x] Ejecutar, escribir `benchmarks/weighting/REPORT.md` y registrar R10 en la SPEC §3.1 como `[PROPUESTA]`
+  - [ ] **El PO decide R10** y se cierran Q2, Q10 y Q11
   - [ ] Actualizar los defaults en la SPEC, USAGE y el código según el resultado
 
 ## Fase F3 — Grafos y comunidades (SPEC §7.4, §7.6, §7.11, §9)
@@ -164,15 +166,17 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 ## Fase F6 — Release 0.1.0
 
 - [x] `enredado.sklearn.EntropyGowerClustering` (`get_params`/`set_params`, `clone` en los tests) (U19)
-- [ ] `viz.plot_multiplex_3d` (extra `[viz]`)
-- [ ] `README.es.md` derivado de `USAGE.md` y `README.md` (inglés) como su traducción (Q4)
-- [ ] `docs/USAGE.en.md`: traducción de `USAGE.md` (Q4)
-- [ ] `docs/algorithm.en.md`: traducción de `docs/algorithm.md` (Q4)
-- [ ] `docs/algorithm.md`: descripción formal y antecedentes (R9)
-- [ ] Herramienta de documentación (mkdocs o sphinx) y hosting
-- [ ] Cobertura ≥ 90 %, mypy estricto, CI verde (SPEC §16)
-- [ ] `uv build` + instalación limpia
-- [ ] Publicar en PyPI
+- [x] `viz.plot_multiplex_3d` (extra `[viz]`)
+- [x] `README.es.md` derivado de `USAGE.md` y `README.md` (inglés) como su traducción (Q4)
+- [x] `docs/USAGE.en.md`: traducción de `USAGE.md` (Q4)
+- [x] `docs/algorithm.en.md`: traducción de `docs/algorithm.md` (Q4)
+- [x] `docs/algorithm.md`: descripción formal y antecedentes (R9)
+- [x] Herramienta de documentación: **[DECISIÓN]** mkdocs-material (MIT), `mkdocs.yml` con navegación es/en y grupo `docs`
+- [ ] Hosting de la documentación (requiere el remoto de GitHub)
+- [x] Cobertura ≥ 90 % (96 %) y mypy estricto (SPEC §16)
+- [ ] CI verde en GitHub Actions (requiere el remoto)
+- [x] `uv build` + instalación limpia (verificada en un entorno nuevo: import, `en.cluster` y el error de `viz` sin el extra)
+- [ ] Publicar en PyPI (sólo el PO: requiere el nombre definitivo Q1, R10/Q2 y Q12)
 
 ---
 

@@ -22,9 +22,9 @@
 
 | Ref | Por qué importa |
 |---|---|
-| [C] Gower (1971). *Biometrics* 27(4):857–871. doi:10.2307/2528823 | Base. Los pesos wₖ ya están en la definición original. |
+| [V] Gower (1971). "A General Coefficient of Similarity and Some of Its Properties". *Biometrics* 27(4):857–871. doi:10.2307/2528823 | Base. Los pesos wₖ ya están en la definición original. |
 | [V] Podani (1999). *Taxon* 48:331–340 | Extensión a variables ordinales. Es la referencia si `enredado` soporta ordinales (v0.2). |
-| [C] Kaufman & Rousseeuw (1990). *Finding Groups in Data*. doi:10.1002/9780470316801 | `daisy`/PAM, ordinales por rango. |
+| [V] Kaufman & Rousseeuw (1990). *Finding Groups in Data*. Wiley. doi:10.1002/9780470316801 | `daisy`/PAM, ordinales por rango. |
 | [V] Hennig & Liao (2013). *JRSS C* 62(3):309–369. doi:10.1111/j.1467-9876.2012.01066.x | Escalar tipos de variable para que contribuyan de forma comparable. |
 | [V] D'Orazio (2021). arXiv:2101.02481 | Sin pesos, Gower desbalancea las contribuciones según el tipo. |
 | [V] D'Orazio (2024). arXiv:2401.17041 | **Competidor directo**: pesos de Gower automáticos que igualan contribuciones. |
@@ -36,14 +36,14 @@
 
 | Ref | Por qué importa |
 |---|---|
-| [V] Dash, Liu & Yao (1997). *ICTAI* | Origen de la medida de entropía de similitudes. |
-| [V] Dash & Liu (2000). *PAKDD*, LNCS 1805. doi:10.1007/3-540-45571-X_13 | **Antecedente directo.** Sᵢⱼ = exp(−α·Dᵢⱼ), E = −Σ[S log S + (1−S) log(1−S)]; entropía baja ⇒ estructura de clusters ⇒ variable útil. *Fórmula confirmada sólo por fuentes secundarias [NV].* |
-| [V] Dash, Choi, Scheuermann & Liu (2002). *ICDM*. doi:10.1109/ICDM.2002.1183893 | Versión de filtro, independiente del algoritmo. |
-| [V parcial] Khan, Mishra & Mohanty (2023). *Knowledge-Based Systems* | Pondera por la entropía de la distribución de diferencias por pares. **Muy cercano**, pero sólo para numéricas. Volumen y DOI [NV]. |
+| [V] Dash, Liu & Yao (1997). "Dimensionality reduction of unsupervised data". *ICTAI*, 532–539. doi:10.1109/TAI.1997.632300 | Origen de la medida de entropía de similitudes. |
+| [V] Dash & Liu (2000). "Feature Selection for Clustering". *PAKDD*, LNCS 1805, 110–121. doi:10.1007/3-540-45571-X_13 | **Antecedente directo.** Sᵢⱼ = exp(−α·Dᵢⱼ), E = −Σ[S log S + (1−S) log(1−S)]; entropía baja ⇒ estructura de clusters ⇒ variable útil. *Fórmula [NV]: no se pudo leer en las fuentes primarias (2000 ni 1997, ambas de pago); sólo en fuentes secundarias.* |
+| [V] Dash, Choi, Scheuermann & Liu (2002). "Feature selection for clustering – a filter solution". *ICDM*, 115–122. doi:10.1109/ICDM.2002.1183893 | Versión de filtro, independiente del algoritmo. |
+| [V] Khan, Mishra & Mohanty (2023). "An entropy-based weighted dissimilarity metric for numerical data clustering using the distribution of intra feature differences". *Knowledge-Based Systems* 280:110967. doi:10.1016/j.knosys.2023.110967 | Pondera por la entropía de la distribución de diferencias por pares. **Muy cercano**, pero sólo para numéricas. Datos bibliográficos verificados; el método no se leyó en el texto completo. |
 | [V] Kustiyahningsih et al. (2026). *MethodsX* 17:104170. doi:10.1016/j.mex.2026.104170 | Gower + EWM clásico (w ∝ 1 − H(variable)). "Gower ponderado por entropía de la variable" ya se usa en la práctica. |
-| [V] *Algorithms* 14(6):184 (2021). doi:10.3390/a14060184 | Pondera por entropía en datos mixtos discretizados. Autores [NV]. |
+| [V] Que, Jiang, Yang & An (2021). "A Similarity Measurement with Entropy-Based Weighting for Clustering Mixed Numerical and Categorical Datasets". *Algorithms* 14(6):184. doi:10.3390/a14060184 | Pondera por entropía en datos mixtos discretizados. |
 | [V] Huang, Ng, Rong & Li (2005). *TPAMI* 27(5). doi:10.1109/TPAMI.2005.95 · Jing, Ng & Huang (2007). *TKDE* 19(8). doi:10.1109/TKDE.2007.1048 | W-k-means / EWKM. **Ojo:** ahí la entropía regulariza los pesos, no mide los datos. **No** son antecedentes directos. |
-| [C] Paninski (2003). *Neural Computation* 15:1191–1253 | Miller–Madow falla cuando el número de bins es comparable a n. Además, los O(n²) pares no son independientes. |
+| [V] Paninski (2003). *Neural Computation* 15(6):1191–1253. doi:10.1162/089976603321780272 | Miller–Madow falla cuando el número de bins es comparable a n. Además, los O(n²) pares no son independientes. |
 
 ### C. Similitud de conjuntos (multi-etiqueta)
 
@@ -58,13 +58,13 @@
 
 | Ref | Por qué importa |
 |---|---|
-| [C] von Luxburg (2007). *Stat. Comput.* 17:395–416. doi:10.1007/s11222-007-9033-z | El grafo por umbral (ε) se comporta mal con densidades heterogéneas. **Recomienda kNN por defecto.** |
+| [V] von Luxburg (2007). "A tutorial on spectral clustering". *Stat. Comput.* 17(4):395–416. doi:10.1007/s11222-007-9033-z | El grafo por umbral (ε) se comporta mal con densidades heterogéneas. **Recomienda kNN por defecto.** |
 | [V] Maier, Hein & von Luxburg (2009). *TCS* 410(19). doi:10.1016/j.tcs.2009.01.009 | k debe ser relativamente grande. kNN mutuo y simétrico difieren sobre todo para el cluster principal. |
 | [V] Neuman, Jonsson, Calatayud & Rosvall (2022/23). *Appl. Netw. Sci.* doi:10.1007/s41109-022-00516-5 | **Alternativa sólida**: elegir el umbral por validación cruzada con la *map equation*, no por máxima Q. |
 | [V] Musmeci et al. arXiv:1311.1924 | En matrices densas de similitud, la modularidad estándar da soluciones triviales. |
 | [V] Guimerà, Sales-Pardo & Amaral (2004). *PRE* 70:025101. doi:10.1103/PhysRevE.70.025101 | Los grafos aleatorios dispersos tienen Q alta. Un umbral alto puede inflar Q sin estructura real. |
-| [C] Fortunato & Barthélemy (2007). *PNAS* 104(1):36–41. doi:10.1073/pnas.0605965104 | Límite de resolución. |
-| [C] Good, de Montjoye & Clauset (2010). *PRE* 81:046106. doi:10.1103/PhysRevE.81.046106 | El paisaje de Q es degenerado. |
+| [V] Fortunato & Barthélemy (2007). *PNAS* 104(1):36–41. doi:10.1073/pnas.0605965104 | Límite de resolución. |
+| [V] Good, de Montjoye & Clauset (2010). *PRE* 81(4):046106. doi:10.1103/PhysRevE.81.046106 | El paisaje de Q es degenerado. |
 
 ### E. Modularidad y detección de comunidades
 
@@ -72,17 +72,17 @@
 |---|---|
 | [V] Leicht & Newman (2008). *PRL* 100:118703. doi:10.1103/PhysRevLett.100.118703 | Modularidad dirigida. Es la que usa networkx; tiene críticas (LinkRank). |
 | [V] Dugué & Perez (2015). hal-01231784 · *Physica A* 603 (2022) | Louvain dirigido. Es la ganancia que implementa networkx. |
-| [C] Blondel et al. (2008). *J. Stat. Mech.* P10008. doi:10.1088/1742-5468/2008/10/P10008 | Louvain. |
-| [C] Traag, Waltman & van Eck (2019). *Sci. Rep.* 9:5233. doi:10.1038/s41598-019-41695-z | **Louvain puede dar comunidades desconectadas**, Leiden no. |
-| [C] Rosvall & Bergstrom (2008). *PNAS* 105(4):1118–1123. doi:10.1073/pnas.0706851105 | Infomap: teoría de la información y dirigido nativo. |
-| [C] Reichardt & Bornholdt (2006). *PRE* 74:016110 | Parámetro de resolución γ. |
+| [V] Blondel, Guillaume, Lambiotte & Lefebvre (2008). *J. Stat. Mech.* P10008. doi:10.1088/1742-5468/2008/10/P10008 | Louvain. |
+| [V] Traag, Waltman & van Eck (2019). *Sci. Rep.* 9:5233. doi:10.1038/s41598-019-41695-z | **Louvain puede dar comunidades desconectadas**, Leiden no. |
+| [V] Rosvall & Bergstrom (2008). *PNAS* 105(4):1118–1123. doi:10.1073/pnas.0706851105 | Infomap: teoría de la información y dirigido nativo. |
+| [V] Reichardt & Bornholdt (2006). *PRE* 74(1):016110. doi:10.1103/PhysRevE.74.016110 | Parámetro de resolución γ. |
 
 ### F. Grafos atribuidos (estructura + atributos)
 
 | Ref | Por qué importa |
 |---|---|
 | [V] Bothorel, Cruz, Magnani & Micenková (2015). *Network Science* 3(3):408–444. doi:10.1017/nws.2015.9 | Survey. Las familias de métodos coinciden con nuestro `how=`: re-ponderar aristas (≈ `reweight`, y mencionan multiplicar pesos), combinación lineal con α (≈ `combine`) y otras. Sobre normalización dicen poco. |
-| [V] Zhou, Cheng & Yu (2009). *PVLDB* 2(1):718–729 | SA-Cluster: aprende la contribución de los atributos frente a la estructura. DOI [NV]. |
+| [V] Zhou, Cheng & Yu (2009). *PVLDB* 2(1):718–729. doi:10.14778/1687627.1687709 | SA-Cluster: aprende la contribución de los atributos frente a la estructura. |
 | [V] Yang, McAuley & Leskovec (2013). *ICDM*. doi:10.1109/ICDM.2013.167 | CESNA: modelo generativo; la escala queda dentro de la verosimilitud. |
 | [V] Combe et al. (2015). *IDA*, LNCS. doi:10.1007/978-3-319-24465-5_16 | I-Louvain: suma dos modularidades, así que comparten escala por construcción. |
 | [V] Citraro & Rossetti (2020). *Appl. Netw. Sci.* 5:55. doi:10.1007/s41109-020-00302-1 | EVA: α·Q + (1−α)·pureza. Está en cdlib. |
@@ -93,7 +93,7 @@
 | Ref | Por qué importa |
 |---|---|
 | [V] Kivelä et al. (2014). *J. Complex Netw.* 2(3):203–271. doi:10.1093/comnet/cnu016 | Terminología. |
-| [C] Mucha et al. (2010). *Science* 328:876–878. doi:10.1126/science.1184819 | Modularidad *multislice* con un modelo nulo por capa. Evita el problema de escalas al agregar. |
+| [V] Mucha et al. (2010). *Science* 328(5980):876–878. doi:10.1126/science.1184819 | Modularidad *multislice* con un modelo nulo por capa. Evita el problema de escalas al agregar. |
 | [V] De Domenico, Nicosia, Arenas & Latora (2015). *Nat. Commun.* 6:6864. doi:10.1038/ncomms7864 | Qué capas agregar, usando la entropía de von Neumann. Es un candidato de teoría de la información para v0.2. |
 | [V] Taylor, Shai, Stanley & Mucha (2016). *PRL* 116:228301 | Agregar puede mejorar la detectabilidad; **el método de agregación y la escala cambian el resultado**. |
 
@@ -101,7 +101,7 @@
 
 | Ref | Por qué importa |
 |---|---|
-| [C] Strehl & Ghosh (2002). *JMLR* 3:583–617 | NMI. |
+| [V] Strehl & Ghosh (2002). *JMLR* 3:583–617 (sin DOI) | NMI. |
 | [V] Meilă (2007). *J. Multivar. Anal.* 98(5):873–895. doi:10.1016/j.jmva.2006.11.013 | Variación de información: es una métrica verdadera. |
 | [V] Vinh, Epps & Bailey (2010). *JMLR* 11:2837–2854 | **AMI**: la MI cruda favorece variables con muchas categorías. Corregirla por azar es importante en `explain`. |
 
@@ -144,7 +144,7 @@ Verificado ejecutando código en local (3.2.1 y 3.7) y leyendo el código fuente
 |---|---|---|---|---|
 | `louvain_communities` | ✅ dirigida | ✅ | ✅ | Ganancia de Dugué–Perez |
 | `greedy_modularity_communities` | ✅ dirigida | ✅ | ✅ | La documentación no lo dice, pero el código lo maneja |
-| `leiden_communities` (3.7) | ✅ | ✅ (suma pesos) | ✅ | **La métrica por defecto es CPM, no modularidad**: hay que pasar `metric="modularity"`. Versión en la que se introdujo [NV] |
+| `leiden_communities` (3.7) | ✅ | ✅ (suma pesos) | ✅ | **La métrica por defecto es CPM, no modularidad**: hay que pasar `metric="modularity"`. [V] Las notas de 3.5 lo agregan sólo como algoritmo de backend (PR #7743); la implementación de networkx llega en 3.7 (PR #8509). |
 | `asyn_lpa_communities` | ⚠️ corre | ✅ | ⚠️ corre | En dirigidos sólo usa sucesores (`G[node]`): semántica dudosa |
 | `label_propagation_communities` | ❌ | ✅ | ❌ | `NetworkXNotImplemented` |
 | `fast_label_propagation_communities` | ✅ | [NV] | [NV] | Dirigido explícito |
@@ -195,9 +195,8 @@ Verificado ejecutando código en local (3.2.1 y 3.7) y leyendo el código fuente
 
 ## 6. Pendiente de verificar
 
-- La fórmula exacta de Dash & Liu (2000): sólo se vio en fuentes secundarias.
-- El DOI y el volumen de Khan et al. (2023); los autores de *Algorithms* 2021; el DOI de SA-Cluster.
-- Los DOI marcados [C].
-- La versión de networkx que introdujo `leiden_communities`; la publicación de `map_equation`.
+- La fórmula exacta de Dash & Liu (2000): sólo se vio en fuentes secundarias (las primarias son de pago). Verificado el 2026-11-30: los datos bibliográficos de 2000 y 1997, pero no la fórmula.
+- La publicación de `map_equation` en networkx.
+- Verificado el 2026-11-30 contra Crossref, DBLP y las notas de versión de networkx: Khan et al. (2023), *Algorithms* 2021, SA-Cluster, los clásicos antes marcados [C] y la versión de `leiden_communities`.
 - La API multicapa de infomap y py3plex; el soporte dirigido de pymnet y uunet.
 - Disponibilidad de `enredado` en conda-forge y marcas registradas.

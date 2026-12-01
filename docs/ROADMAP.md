@@ -4,7 +4,7 @@
 > Las tareas apuntan a su contrato en [`SPEC.md`](SPEC.md) (§) y a sus decisiones (U*, R*, D*).
 > **Regla:** al terminar una tarea se marca aquí **en el mismo cambio** que la implementa (ver [`AGENTS.md`](../AGENTS.md)).
 
-**Estado actual:** la 0.1 local está cerrada (F0–F6). Lo que falta es la Fase P (publicación), que espera el remoto de GitHub y Q12.
+**Estado actual:** la 0.1 local está cerrada (F0–F6) y publicada en `Sostaina/infoplexpy`. En la Fase P faltan la CI en verde, el hosting de la documentación, Q12 y PyPI.
 
 | Fase | Qué entrega | Estado |
 |---|---|---|
@@ -34,8 +34,8 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 ### Antes de publicar (Fase P)
 - [ ] **Q12: rendimiento de `threshold='auto'`** (n = 200 ≈ 150 s; objetivo n = 5 000 < 120 s). El PO decidió dejarla abierta como limitación conocida de la 0.1 (2026-12-01). Opciones en `benchmarks/performance/REPORT.md`
 - [x] Q1: nombre definitivo **InfoplexPy** (PO, 2026-12-01): `pip install infoplexpy`, `import infoplex as ipx`; `infoplexpy` e `infoplex` libres en PyPI
-- [ ] Cuenta u organización de GitHub y remoto (necesaria para correr la CI)
-- [ ] Correo de los commits: hoy sale de la configuración global de git; decidir si se usa un correo `noreply` de GitHub antes del primer push (AGENTS regla 9)
+- [x] Cuenta u organización de GitHub y remoto: `Sostaina/infoplexpy`, público, ramas `main` (por defecto) y `dev` (PO, 2026-12-01)
+- [x] Correo de los commits: se publica con el correo de la configuración de git, sin reescribir el historial (PO, 2026-12-01)
 
 ### Se cierran con el benchmark de F2 (decide el PO sobre el `REPORT.md`)
 > Benchmark ejecutado: **propuesta R10** → default `uniform`, `similarity_entropy` sigue experimental, sin submuestreo. El default actual es el peor (ARI mediano 0.17). Ver `benchmarks/weighting/REPORT.md`.
@@ -182,7 +182,7 @@ F2 y F3 pueden avanzar en paralelo después de F1 y F0.
 
 Arranca cuando exista el remoto de GitHub. Las decisiones que la bloquean están arriba, en "Antes de publicar".
 
-- [ ] Remoto de GitHub y correo de los commits (`noreply`)
+- [x] Remoto de GitHub (`Sostaina/infoplexpy`) y correo de los commits (decisión del PO: sin cambios)
 - [ ] CI verde en GitHub Actions: {ubuntu, windows} × {3.12, 3.13, 3.14} + `lowest-direct`
 - [ ] Hosting de la documentación (`mkdocs.yml` listo)
 - [ ] Q12: rendimiento (n = 5 000, p = 20; < 120 s, < 2 GB), hoy limitación conocida. Ver `benchmarks/performance/REPORT.md`

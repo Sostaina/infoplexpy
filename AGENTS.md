@@ -9,7 +9,7 @@ Biblioteca de Python de **machine learning sobre grafos con teoría de la inform
 - **Nombre:** `InfoplexPy` es el nombre del proyecto (`pip install infoplexpy`, `import infoplex as ipx`). Decidido por el PO (Q1).
 - **Estado:** en implementación (ver el avance en `docs/ROADMAP.md`). `sandbox/` contiene el prototipo original.
 - **Gestor:** `uv`. **Python:** ≥ 3.12. **Licencia:** BSD-3-Clause, titular "The InfoplexPy developers".
-- **Git:** se trabaja en la rama `dev`. Todavía no hay remoto (la cuenta de GitHub está pendiente).
+- **Git:** se trabaja en la rama `dev`; `main` es la rama por defecto. Remoto: `github.com/Sostaina/infoplexpy` (público).
 
 ## La documentación es el artefacto principal
 
